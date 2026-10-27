@@ -1,0 +1,87 @@
+# Glossário
+
+Termos de ciência de dados e aprendizado de máquina usados no SIATER-ML, em ordem alfabética. Cada verbete traz uma definição curta e um exemplo com a base de acidentes da Polícia Rodoviária Federal (PRF), `datatran2025.csv`, que tem 72.529 registros e 30 colunas. Termos em inglês aparecem em *itálico* na primeira vez, com a tradução.
+
+Quem introduzir um termo técnico novo deve incluí-lo aqui no mesmo PR (ver [CONTRIBUTING.md](../CONTRIBUTING.md)).
+
+**Como ler os exemplos:** os números da base (quantidade de registros, percentuais, valores distintos) foram calculados a partir do `datatran2025.csv`. Nos termos que dependem de escolhas da equipe (fold, Grid Search, hiperparâmetro e limiar), os exemplos usam um **cenário ilustrativo**: 80% da base para treino e 5 *folds*. Essas escolhas ainda não foram decididas pelo projeto e podem mudar, mas as contas feitas em cima da base são reais.
+
+---
+
+## Acurácia
+
+*Accuracy.* Proporção de previsões corretas entre todas as previsões feitas. Engana quando as classes são muito desiguais.
+
+**Exemplo:** como 67.320 dos 72.529 acidentes não tiveram vítimas fatais, um modelo que responde sempre "não fatal" acerta 92,82% dos casos e, ainda assim, não identifica nenhum acidente fatal.
+
+## Baseline
+
+Modelo de referência, muito simples, que serve de piso de comparação. Qualquer modelo mais elaborado precisa superá-lo para justificar sua complexidade.
+
+**Exemplo:** o *baseline* que sempre prevê a classe mais frequente (`DummyClassifier(strategy="most_frequent")`) tem 92,82% de acurácia e sensibilidade zero para acidentes fatais. O modelo final deve ser melhor que isso nas métricas que importam para o problema.
+
+## Cardinalidade
+
+Número de valores distintos de uma variável categórica. Cardinalidade alta torna a codificação cara e favorece o sobreajuste (*overfitting*).
+
+**Exemplo:** `tipo_pista` tem 3 categorias (Simples, Dupla, Múltipla), enquanto `municipio` tem 1.844 e `causa_acidente` tem 69. Aplicar *one-hot encoding* em `municipio` criaria 1.844 colunas novas.
+
+## Data leak
+
+*Data leakage*, ou vazamento de dados. Uso, no treino, de informação que não estaria disponível no momento real da previsão ou que revela o resultado. Gera métricas bonitas no teste e um modelo inútil na prática.
+
+**Exemplo:** `mortos`, `feridos_graves` e `classificacao_acidente` só são conhecidas depois do acidente e entregam a resposta. Por isso nunca entram como preditoras. Outro caso: calcular a média para imputação usando a base inteira, inclusive o conjunto de teste.
+
+## Desbalanceamento de classes
+
+Situação em que uma classe tem muito mais exemplos que a outra. O modelo tende a favorecer a classe majoritária e a ignorar a rara, que costuma ser a de maior interesse.
+
+**Exemplo:** são 5.209 acidentes com vítimas fatais (7,18%) contra 67.320 sem fatalidade, cerca de 1 fatal para cada 13 não fatais. Técnicas como pesos de classe ou reamostragem (`imbalanced-learn`) tratam esse problema.
+
+## Feature
+
+Variável preditora, ou atributo: cada coluna usada como entrada do modelo para prever a variável-alvo.
+
+**Exemplo:** `fase_dia`, `tipo_acidente`, `br`, `km` e `veiculos` são *features* candidatas. A hora extraída de `horario` é uma *feature* derivada, criada a partir de uma coluna existente.
+
+## Fold
+
+Cada uma das partes em que os dados de treino são divididos na validação cruzada. Em cada rodada, um *fold* serve de validação e os demais servem de treino.
+
+**Exemplo:** no cenário ilustrativo, o treino tem cerca de 58 mil acidentes (80% de 72.529), dos quais cerca de 4.170 são fatais. Com 5 *folds*, cada parte tem cerca de 11.600 acidentes e 830 fatais. Em cada rodada, 4 partes treinam o modelo e a parte restante o avalia.
+
+## Grid Search
+
+Busca em grade de hiperparâmetros: testa todas as combinações de valores definidos pela equipe e escolhe a de melhor desempenho na validação cruzada. No scikit-learn, `GridSearchCV`.
+
+**Exemplo:** testar `max_depth` em [5, 10, 20] e `n_estimators` em [100, 200] gera 6 combinações (3 × 2). Com 5 *folds*, são 30 treinos sobre os cerca de 58 mil acidentes do treino. O Grid Search indica qual combinação melhor identifica os acidentes fatais, que são apenas 7,18% da base.
+
+## Hiperparâmetro
+
+Configuração do modelo escolhida **antes** do treino, ao contrário dos parâmetros, que o próprio treino aprende a partir dos dados.
+
+**Exemplo:** em uma *Random Forest*, `n_estimators` (número de árvores) e `max_depth` (profundidade máxima) são hiperparâmetros: a equipe os define antes de treinar. Já quais divisões cada árvore faz em `fase_dia` ou `tipo_acidente` para separar os 5.209 acidentes fatais dos demais é aprendido no treino.
+
+## Limiar de decisão
+
+*Threshold*. Probabilidade a partir da qual o modelo classifica um acidente como positivo (fatal). O padrão é 0,5, mas pode ser ajustado ao custo de cada tipo de erro.
+
+**Exemplo:** como só 7,18% dos acidentes são fatais (cerca de 1 fatal para cada 13 não fatais), um limiar de 0,5 deixa passar muitos casos graves. Baixá-lo aumenta a sensibilidade, mas gera mais falsos positivos, isto é, mais envios desnecessários de ambulância avançada. O limiar deve ser escolhido só com dados de treino.
+
+## Outlier
+
+Valor muito distante do padrão da maioria dos registros. Pode ser erro de registro ou ocorrência real e rara, então precisa ser investigado antes de ser removido.
+
+**Exemplo:** em `veiculos`, a mediana é 2 e o máximo é 82. O registro com 82 veículos e apenas 2 pessoas, classificado como incêndio, é suspeito de erro de digitação.
+
+## Validação cruzada
+
+*Cross-validation* (CV). Técnica que divide o treino em *folds*, treina e valida o modelo várias vezes, alternando o *fold* de validação, e resume o resultado pela média. Dá uma estimativa de desempenho mais estável do que uma única divisão.
+
+**Exemplo:** usada junto com o Grid Search para comparar os hiperparâmetros sem tocar no conjunto de teste, que fica reservado para a avaliação final.
+
+## Variável-alvo
+
+*Target*. Coluna que o modelo deve prever. As demais colunas servem de entrada.
+
+**Exemplo:** no projeto, é a indicação de que o acidente teve vítimas fatais, derivada de `classificacao_acidente` (valor "Com Vítimas Fatais"). A classe positiva representa 7,18% dos registros.
