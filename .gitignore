@@ -1,0 +1,22 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Modelos treinados: só o final vai para o repositório
+models/*.joblib
+!models/modelo_final.joblib
+
+# Variáveis de ambiente
+.env
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.idea/

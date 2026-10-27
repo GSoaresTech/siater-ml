@@ -1,0 +1,25 @@
+# Registro de Decisões (ADR)
+
+Cada arquivo desta pasta registra uma decisão metodológica ou de arquitetura do projeto: o contexto, as opções avaliadas, a escolha e as consequências. O processo está em [CONTRIBUTING.md](../../CONTRIBUTING.md#8-decisões-adr) e o modelo em [0000-template.md](0000-template.md).
+
+## Índice
+
+| ADR | Decisão | Status | Issue |
+|---|---|---|---|
+| [0001](0001-record-decisions-as-adrs.md) | Registro de decisões em ADRs | Aceito | #1 |
+
+## Decisões previstas
+
+Decisões que as Issues abertas devem registrar. Cada uma ganha número quando o ADR for criado.
+
+| Decisão | Issue |
+|---|---|
+| Definição da variável-alvo e tratamento da linha com `classificacao_acidente` nulo | #3 |
+| Critério do recorte de Pernambuco (`uf` ou `regional`) | #7 |
+| Colunas excluídas por vazamento e por indisponibilidade no chamado, incluindo `causa_acidente` | #8 |
+| Critério estatístico de seleção de variáveis | #9 |
+| Tratamento dos valores raros de `tracado_via` | #12 |
+| Estratégias de imputação, codificação, escala e *outliers* | #13 |
+| Métrica de otimização do *Grid Search* | #14 |
+| Estratégia de balanceamento de classes | #18 |
+| Limiar de decisão do modelo final | #19 |
