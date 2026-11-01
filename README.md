@@ -86,6 +86,8 @@ No VS Code, selecione o interpretador `.venv` como *kernel* dos notebooks.
 
 Fluxo de Issues, branches, commits, PRs, nomenclatura e registro de decisões estão em [CONTRIBUTING.md](CONTRIBUTING.md). As decisões metodológicas ficam em [docs/adr/](docs/adr/).
 
+O vocabulário técnico do projeto está no [glossário](docs/GLOSSARY.md).
+
 ## 8. Fontes e Referências Principais
 * **Polícia Rodoviária Federal:** Portal de Dados Abertos, Base de Acidentes 2025 (`datatran2025.csv`).
 * **Ministério da Saúde:** Portaria GM/MS nº 2.048/2002 e Portaria GM/MS nº 1.010/2012 (Consolidada na Portaria GM/MS nº 3/2017 e Portaria GM/MS nº 288/2018).
