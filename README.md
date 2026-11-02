@@ -1,7 +1,7 @@
 # Sistema Inteligente de Apoio à Triagem de Emergências Rodoviárias
 
 ## 1. Problema e Contexto
-O atendimento a acidentes em rodovias federais exige decisões rápidas sobre qual tipo de ambulância enviar ao local da ocorrência. De acordo com a base de dados abertos da Polícia Rodoviária Federal de 2025 (`datatran2025.csv`), o Brasil registrou 72.529 acidentes em rodovias federais, dos quais 56.181 deixaram vítimas feridas (77,46%), 11.138 ocorreram sem vítimas (15,36%) e 5.209 resultaram em mortes (7,18%). No estado de Pernambuco, ocorreram 3.013 sinistros no mesmo período, com uma proporção de acidentes fatais de 10,02%, valor superior à média nacional.
+O atendimento a acidentes em rodovias federais exige decisões rápidas sobre qual tipo de ambulância enviar ao local da ocorrência. Na base de dados abertos da Polícia Rodoviária Federal de 2025 (`datatran2025.csv`), há 72.529 acidentes: 56.181 classificados como com vítimas feridas (77,46%), 11.138 como sem vítimas (15,36%) e 5.209 como com vítimas fatais (7,18%). Um registro não tem classificação, mas informa uma morte; por isso, o alvo definido por `mortos > 0` identifica 5.210 acidentes fatais (7,18%). No estado de Pernambuco, ocorreram 3.013 sinistros no mesmo período, com uma proporção de acidentes fatais de 10,02%, valor superior à média nacional.
 
 Quando ocorre um chamado de socorro, a central de regulação precisa escolher entre dois recursos principais definidos pela Portaria nº 2.048/2002 do Ministério da Saúde:
 * **Unidade de Suporte Básico:** ambulância tripulada por um condutor socorrista e um técnico de enfermagem, destinada ao transporte de feridos sem risco imediato de morte.
@@ -21,7 +21,7 @@ Erros na alocação do tipo de ambulância geram dois impactos críticos para a 
 Desenvolver um projeto aplicado de classificação supervisionada utilizando a base de dados pública da Polícia Rodoviária Federal para prever a probabilidade de ocorrência de vítimas fatais em acidentes rodoviários, disponibilizando a metodologia, a análise exploratória e a avaliação dos modelos de Inteligência Artificial numa interface interativa aberta ao público.
 
 ## 4. Escopo de Treinamento e Escopo de Atuação
-* **Escopo de Treinamento (Nacional):** utiliza os 72.528 registros válidos de todo o território nacional em 2025 para assegurar volume estatístico e capacidade de generalização aos modelos.
+* **Escopo de Treinamento (Nacional):** a base disponível para a futura divisão entre treino e teste contém 72.529 registros de todo o território nacional em 2025. Isso inclui a linha sem `classificacao_acidente`, cujo alvo fatal é conhecido por `mortos = 1` ([ADR 0002](docs/adr/0002-target-variable.md)). A quantidade efetivamente usada no treino será definida após a divisão.
 * **Escopo de Atuação e Estudo de Caso (Pernambuco):** direciona a validação operacional para a malha rodoviária federal de Pernambuco (`SPRF-PE`, com 3.108 acidentes registrados) e para o apoio às centrais regionais de regulação médica do estado.
 
 ## 5. Arquitetura do Repositório
