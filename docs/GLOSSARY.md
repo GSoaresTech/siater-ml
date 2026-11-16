@@ -26,6 +26,12 @@ Número de valores distintos de uma variável categórica. Cardinalidade alta to
 
 **Exemplo:** `tipo_pista` tem 3 categorias (Simples, Dupla, Múltipla), enquanto `municipio` tem 1.844 e `causa_acidente` tem 69. Aplicar *one-hot encoding* em `municipio` criaria 1.844 colunas novas.
 
+## Codificação cíclica
+
+Representação de uma variável periódica por seno e cosseno, para preservar a proximidade entre o fim e o começo do ciclo.
+
+**Exemplo:** ao representar a hora do acidente dessa forma, 23h fica próxima de 0h, assim como dezembro fica próximo de janeiro na representação do mês.
+
 ## Data leak
 
 *Data leakage*, ou vazamento de dados. Uso, no treino, de informação que não estaria disponível no momento real da previsão ou que revela o resultado. Gera métricas bonitas no teste e um modelo inútil na prática.
