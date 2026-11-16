@@ -38,6 +38,12 @@ Situação em que uma classe tem muito mais exemplos que a outra. O modelo tende
 
 **Exemplo:** são 5.209 acidentes com vítimas fatais (7,18%) contra 67.320 sem fatalidade, cerca de 1 fatal para cada 13 não fatais. Técnicas como pesos de classe ou reamostragem (`imbalanced-learn`) tratam esse problema.
 
+## Diagrama de caixa
+
+*Boxplot.* Gráfico que resume mediana, quartis e valores afastados da distribuição.
+
+**Exemplo:** no boxplot de `veiculos`, a caixa mostra a concentração em torno de 1 a 2 veículos e os pontos mais distantes destacam acidentes com quantidades maiores.
+
 ## Feature
 
 Variável preditora, ou atributo: cada coluna usada como entrada do modelo para prever a variável-alvo.
@@ -61,6 +67,18 @@ Busca em grade de hiperparâmetros: testa todas as combinações de valores defi
 Configuração do modelo escolhida **antes** do treino, ao contrário dos parâmetros, que o próprio treino aprende a partir dos dados.
 
 **Exemplo:** em uma *Random Forest*, `n_estimators` (número de árvores) e `max_depth` (profundidade máxima) são hiperparâmetros: a equipe os define antes de treinar. Já quais divisões cada árvore faz em `fase_dia` ou `tipo_acidente` para separar os 5.209 acidentes fatais dos demais é aprendido no treino.
+
+## Histograma
+
+Gráfico que agrupa valores em intervalos e mostra quantos registros caem em cada intervalo.
+
+**Exemplo:** o histograma de pessoas mostra a concentração de acidentes com poucas pessoas e a cauda de registros com valores maiores.
+
+## Intervalo interquartil
+
+*Interquartile Range* (IQR), ou intervalo interquartil: diferença entre o terceiro e o primeiro quartil, usada para sinalizar valores afastados. A regra comum marca abaixo de Q1 - 1,5 x IQR ou acima de Q3 + 1,5 x IQR.
+
+**Exemplo:** para `veiculos`, Q1=1 e Q3=2, então IQR=1 e valores acima de 3,5 são candidatos estatísticos; isso não prova que sejam erros.
 
 ## Limiar de decisão
 
