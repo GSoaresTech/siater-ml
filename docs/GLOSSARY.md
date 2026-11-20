@@ -12,7 +12,7 @@ Quem introduzir um termo técnico novo deve incluí-lo aqui no mesmo PR (ver [CO
 
 *Accuracy.* Proporção de previsões corretas entre todas as previsões feitas. Engana quando as classes são muito desiguais.
 
-**Exemplo:** como 67.320 dos 72.529 acidentes não tiveram vítimas fatais, um modelo que responde sempre "não fatal" acerta 92,82% dos casos e, ainda assim, não identifica nenhum acidente fatal.
+**Exemplo:** como 67.319 dos 72.529 acidentes não tiveram vítimas fatais, um modelo que responde sempre "não fatal" acerta 92,82% dos casos e, ainda assim, não identifica nenhum acidente fatal.
 
 ## Baseline
 
@@ -36,7 +36,7 @@ Número de valores distintos de uma variável categórica. Cardinalidade alta to
 
 Situação em que uma classe tem muito mais exemplos que a outra. O modelo tende a favorecer a classe majoritária e a ignorar a rara, que costuma ser a de maior interesse.
 
-**Exemplo:** são 5.209 acidentes com vítimas fatais (7,18%) contra 67.320 sem fatalidade, cerca de 1 fatal para cada 13 não fatais. Técnicas como pesos de classe ou reamostragem (`imbalanced-learn`) tratam esse problema.
+**Exemplo:** são 5.210 acidentes com vítimas fatais (7,18%) contra 67.319 sem fatalidade, cerca de 1 fatal para cada 13 não fatais. Técnicas como pesos de classe ou reamostragem (`imbalanced-learn`) tratam esse problema.
 
 ## Feature
 
@@ -60,7 +60,7 @@ Busca em grade de hiperparâmetros: testa todas as combinações de valores defi
 
 Configuração do modelo escolhida **antes** do treino, ao contrário dos parâmetros, que o próprio treino aprende a partir dos dados.
 
-**Exemplo:** em uma *Random Forest*, `n_estimators` (número de árvores) e `max_depth` (profundidade máxima) são hiperparâmetros: a equipe os define antes de treinar. Já quais divisões cada árvore faz em `fase_dia` ou `tipo_acidente` para separar os 5.209 acidentes fatais dos demais é aprendido no treino.
+**Exemplo:** em uma *Random Forest*, `n_estimators` (número de árvores) e `max_depth` (profundidade máxima) são hiperparâmetros: a equipe os define antes de treinar. Já quais divisões cada árvore faz em `fase_dia` ou `tipo_acidente` para separar os 5.210 acidentes fatais dos demais é aprendido no treino.
 
 ## Limiar de decisão
 
@@ -80,8 +80,14 @@ Valor muito distante do padrão da maioria dos registros. Pode ser erro de regis
 
 **Exemplo:** usada junto com o Grid Search para comparar os hiperparâmetros sem tocar no conjunto de teste, que fica reservado para a avaliação final.
 
+## Valor ausente
+
+Valor não informado ou indisponível para uma variável em um registro. Deve ser identificado e considerado antes da modelagem.
+
+**Exemplo:** um registro tem `classificacao_acidente` ausente, mas informa `mortos = 1`; o alvo desse registro é fatal.
+
 ## Variável-alvo
 
 *Target*. Coluna que o modelo deve prever. As demais colunas servem de entrada.
 
-**Exemplo:** no projeto, é a indicação de que o acidente teve vítimas fatais, derivada de `classificacao_acidente` (valor "Com Vítimas Fatais"). A classe positiva representa 7,18% dos registros.
+**Exemplo:** no projeto, `alvo_fatal` indica se o acidente teve vítimas fatais, derivado de `mortos > 0`. A classe positiva representa 7,18% dos registros. A decisão está proposta no [ADR 0002](adr/0002-target-variable.md).

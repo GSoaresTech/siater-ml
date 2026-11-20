@@ -7,6 +7,7 @@ Cada arquivo desta pasta registra uma decisão metodológica ou de arquitetura d
 | ADR | Decisão | Status | Issue |
 |---|---|---|---|
 | [0001](0001-record-decisions-as-adrs.md) | Registro de decisões em ADRs | Aceito | #1 |
+| [0002](0002-target-variable.md) | Definição do alvo e classificação ausente | Proposto | #3 |
 
 ## Decisões previstas
 
@@ -14,7 +15,6 @@ Decisões que as Issues abertas devem registrar. Cada uma ganha número quando o
 
 | Decisão | Issue |
 |---|---|
-| Definição da variável-alvo e tratamento da linha com `classificacao_acidente` nulo | #3 |
 | Critério do recorte de Pernambuco (`uf` ou `regional`) | #7 |
 | Colunas excluídas por vazamento e por indisponibilidade no chamado, incluindo `causa_acidente` | #8 |
 | Critério estatístico de seleção de variáveis | #9 |
