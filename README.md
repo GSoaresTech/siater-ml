@@ -22,7 +22,7 @@ Desenvolver um projeto aplicado de classificação supervisionada utilizando a b
 
 ## 4. Escopo de Treinamento e Escopo de Atuação
 * **Escopo de Treinamento (Nacional):** a base disponível para a futura divisão entre treino e teste contém 72.529 registros de todo o território nacional em 2025. Isso inclui a linha sem `classificacao_acidente`, cujo alvo fatal é conhecido por `mortos = 1` ([ADR 0002](docs/adr/0002-target-variable.md)). A quantidade efetivamente usada no treino será definida após a divisão.
-* **Escopo de Atuação e Estudo de Caso (Pernambuco):** direciona a validação operacional para a malha rodoviária federal de Pernambuco (`SPRF-PE`, com 3.108 acidentes registrados) e para o apoio às centrais regionais de regulação médica do estado.
+* **Escopo de Atuação e Estudo de Caso (Pernambuco):** utiliza os 3.013 acidentes de 2025 registrados com `uf == "PE"`, incluindo ocorrências registradas por outras regionais da PRF. O recorte geográfico apoia o estudo estadual, mas não comprova qual central de regulação médica atende cada local ([ADR 0003](docs/adr/0003-pernambuco-scope.md)).
 
 ## 5. Arquitetura do Repositório
 
