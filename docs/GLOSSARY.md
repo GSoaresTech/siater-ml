@@ -38,6 +38,12 @@ Representação de uma variável periódica por seno e cosseno, para preservar a
 
 **Exemplo:** `mortos`, `feridos_graves` e `classificacao_acidente` só são conhecidas depois do acidente e entregam a resposta. Por isso nunca entram como preditoras. Outro caso: calcular a média para imputação usando a base inteira, inclusive o conjunto de teste.
 
+## Defasagem entre treino e uso
+
+*Training-serving skew*. Diferença entre os dados com que o modelo é treinado e os que ele recebe no uso real. Quando as duas fontes divergem, o desempenho medido no teste deixa de representar o uso.
+
+**Exemplo:** no treino, `veiculos` é a contagem final da PRF; no chamado, é o número que quem liga consegue ver. Como 80,92% dos acidentes têm até 2 veículos, o erro costuma ser pequeno, mas num engavetamento (1.233 na base) a estimativa pode ficar longe do valor apurado. A limitação está registrada no [ADR 0004](adr/0004-column-leakage-and-availability.md).
+
 ## Desbalanceamento de classes
 
 Situação em que uma classe tem muito mais exemplos que a outra. O modelo tende a favorecer a classe majoritária e a ignorar a rara, que costuma ser a de maior interesse.
