@@ -9,6 +9,7 @@ Cada arquivo desta pasta registra uma decisão metodológica ou de arquitetura d
 | [0001](0001-record-decisions-as-adrs.md) | Registro de decisões em ADRs | Aceito | #1 |
 | [0002](0002-target-variable.md) | Definição do alvo e classificação ausente | Proposto | #3 |
 | [0003](0003-pernambuco-scope.md) | Critério geográfico do estudo de caso de Pernambuco | Proposto | #7 |
+| [0004](0004-column-leakage-and-availability.md) | Colunas excluídas por vazamento e por indisponibilidade no chamado, incluindo `causa_acidente` | Proposto | #8 |
 
 ## Decisões previstas
 
@@ -16,7 +17,6 @@ Decisões que as Issues abertas devem registrar. Cada uma ganha número quando o
 
 | Decisão | Issue |
 |---|---|
-| Colunas excluídas por vazamento e por indisponibilidade no chamado, incluindo `causa_acidente` | #8 |
 | Critério estatístico de seleção de variáveis | #9 |
 | Tratamento dos valores raros de `tracado_via` | #12 |
 | Estratégias de imputação, codificação, escala e *outliers* | #13 |
