@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from src.config import CAMINHO_DATATRAN
+from src.config import CAMINHO_DATATRAN, RANDOM_STATE
 
 
 def carregar_datatran(caminho=CAMINHO_DATATRAN):
@@ -26,3 +26,16 @@ def criar_alvo(df):
     resultado = df.copy()
     resultado["alvo_fatal"] = (mortos > 0).astype(int)
     return resultado
+
+
+def dividir_treino_teste(df):
+    """Divide os registros em 80% de treino e 20% de teste, estratificando o alvo.
+
+    Recebe o DataFrame com ``alvo_fatal`` e devolve dois DataFrames completos.
+    O conjunto de teste deve permanecer reservado para a avaliação final.
+    """
+    from sklearn.model_selection import train_test_split
+
+    return train_test_split(
+        df, test_size=0.2, random_state=RANDOM_STATE, stratify=df["alvo_fatal"]
+    )

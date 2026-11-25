@@ -4,7 +4,7 @@ Termos de ciência de dados e aprendizado de máquina usados no SIATER-ML, em or
 
 Quem introduzir um termo técnico novo deve incluí-lo aqui no mesmo PR (ver [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
-**Como ler os exemplos:** os números da base (quantidade de registros, percentuais, valores distintos) foram calculados a partir do `datatran2025.csv`. Nos termos que dependem de escolhas da equipe (fold, Grid Search, hiperparâmetro e limiar), os exemplos usam um **cenário ilustrativo**: 80% da base para treino e 5 *folds*. Essas escolhas ainda não foram decididas pelo projeto e podem mudar, mas as contas feitas em cima da base são reais.
+**Como ler os exemplos:** os números da base foram calculados a partir do `datatran2025.csv`. A divisão 80/20 é proposta no [ADR 0005](adr/0005-statistical-feature-selection.md); os exemplos com 5 *folds* são ilustrativos, pois o número de *folds* ainda não foi decidido.
 
 ---
 
@@ -25,6 +25,10 @@ Modelo de referência, muito simples, que serve de piso de comparação. Qualque
 Número de valores distintos de uma variável categórica. Cardinalidade alta torna a codificação cara e favorece o sobreajuste (*overfitting*).
 
 **Exemplo:** `tipo_pista` tem 3 categorias (Simples, Dupla, Múltipla), enquanto `municipio` tem 1.844 e `causa_acidente` tem 69. Aplicar *one-hot encoding* em `municipio` criaria 1.844 colunas novas.
+
+## Correlação bisserial por postos
+
+Medida de efeito para comparar duas distribuições por seus postos, entre -1 e 1; valores próximos de zero indicam pouca diferença ordenada. No notebook 02b, seu valor absoluto complementa o teste de Mann–Whitney para `pessoas` e outras numéricas.
 
 ## Codificação cíclica
 
@@ -86,6 +90,10 @@ Gráfico que agrupa valores em intervalos e mostra quantos registros caem em cad
 
 **Exemplo:** o histograma de pessoas mostra a concentração de acidentes com poucas pessoas e a cauda de registros com valores maiores.
 
+## Informação mútua
+
+Medida de dependência entre variáveis, expressa em nats no scikit-learn. No notebook 02b, ordena as candidatas pela informação compartilhada com `alvo_fatal`; alta cardinalidade pode inflar a estimativa.
+
 ## Intervalo interquartil
 
 *Interquartile Range* (IQR), ou intervalo interquartil: diferença entre o terceiro e o primeiro quartil, usada para sinalizar valores afastados. A regra comum marca abaixo de Q1 - 1,5 x IQR ou acima de Q3 + 1,5 x IQR.
@@ -98,11 +106,19 @@ Gráfico que agrupa valores em intervalos e mostra quantos registros caem em cad
 
 **Exemplo:** como só 7,18% dos acidentes são fatais (cerca de 1 fatal para cada 13 não fatais), um limiar de 0,5 deixa passar muitos casos graves. Baixá-lo aumenta a sensibilidade, mas gera mais falsos positivos, isto é, mais envios desnecessários de ambulância avançada. O limiar deve ser escolhido só com dados de treino.
 
+## Mann–Whitney U
+
+Teste que compara distribuições de dois grupos independentes usando postos. No notebook 02b, compara, por exemplo, a distribuição de `veiculos` entre acidentes fatais e não fatais no treino.
+
 ## Outlier
 
 Valor muito distante do padrão da maioria dos registros. Pode ser erro de registro ou ocorrência real e rara, então precisa ser investigado antes de ser removido.
 
 **Exemplo:** em `veiculos`, a mediana é 2 e o máximo é 82. O registro com 82 veículos e apenas 2 pessoas, classificado como incêndio, é suspeito de erro de digitação.
+
+## Qui-quadrado de independência
+
+Teste de associação entre variáveis categóricas por comparação de frequências observadas e esperadas. No notebook 02b, cruza `tipo_pista` com `alvo_fatal` no treino; frequências esperadas pequenas podem comprometer a aproximação.
 
 ## Validação cruzada
 
@@ -115,6 +131,10 @@ Valor muito distante do padrão da maioria dos registros. Pode ser erro de regis
 Valor não informado ou indisponível para uma variável em um registro. Deve ser identificado e considerado antes da modelagem.
 
 **Exemplo:** um registro tem `classificacao_acidente` ausente, mas informa `mortos = 1`; o alvo desse registro é fatal.
+
+## V de Cramér
+
+Medida de força da associação categórica baseada no qui-quadrado, entre 0 e 1. No notebook 02b, complementa o p-valor na análise de `tipo_pista` e outras candidatas.
 
 ## Variável-alvo
 
