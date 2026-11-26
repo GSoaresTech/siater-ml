@@ -1,4 +1,4 @@
-"""Funções reutilizáveis para gráficos categóricos contra o alvo fatal."""
+"""Funções reutilizáveis para gráficos exploratórios contra o alvo fatal."""
 
 import logging
 from pathlib import Path
@@ -193,14 +193,160 @@ def plotar_taxa_fatais_por_categoria(
     return fig, ax
 
 
-def gerar_nome_figura(coluna: str) -> str:
+def plotar_distribuicao_numerica_por_alvo(
+    df: pd.DataFrame,
+    coluna: str,
+    coluna_alvo: str = COLUNA_ALVO,
+    ax=None,
+):
+    """Compara uma variável numérica por classe com boxplots sem os pontos extremos."""
+    _validar_dados(df, coluna, coluna_alvo)
+    valores = pd.to_numeric(df[coluna], errors="coerce")
+    alvo = pd.to_numeric(df[coluna_alvo], errors="raise")
+    mascara_valida = valores.notna()
+
+    grupos = [
+        valores.loc[mascara_valida & alvo.eq(0)],
+        valores.loc[mascara_valida & alvo.eq(1)],
+    ]
+    if any(grupo.empty for grupo in grupos):
+        raise ValueError(f"A coluna {coluna} precisa ter valores nas duas classes do alvo.")
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(8, 5))
+    else:
+        fig = ax.figure
+
+    rotulos = [
+        f"Não fatal (n={formatar_milhar(len(grupos[0]))})",
+        f"Fatal (n={formatar_milhar(len(grupos[1]))})",
+    ]
+    caixa = ax.boxplot(
+        grupos,
+        tick_labels=rotulos,
+        showfliers=False,
+        patch_artist=True,
+    )
+    for retangulo, cor in zip(caixa["boxes"], ("#9ECAE1", "#F28E8B")):
+        retangulo.set_facecolor(cor)
+
+    ax.set_title(f"Distribuição de {coluna} por classe do desfecho")
+    ax.set_xlabel("Classe do alvo fatal")
+    ax.set_ylabel(coluna)
+    ax.grid(axis="y", alpha=0.22)
+    fig.tight_layout()
+    return fig, ax
+
+
+def plotar_taxa_fatais_por_periodo(
+    resumo: pd.DataFrame,
+    coluna: str,
+    taxa_geral: float,
+    ordem: list[str],
+    ax=None,
+):
+    """Plota a taxa fatal em ordem temporal e a compara com a taxa geral."""
+    if resumo.empty:
+        raise ValueError("O resumo não pode estar vazio.")
+    requisitos = {"categoria", "total", "fatais", "taxa_percentual"}
+    if not requisitos.issubset(resumo.columns):
+        raise ValueError("O resumo não contém as colunas esperadas.")
+    if taxa_geral < 0 or taxa_geral > 100:
+        raise ValueError("A taxa geral deve estar entre 0 e 100.")
+
+    ordenado = resumo.copy()
+    ordenado["categoria"] = ordenado["categoria"].astype(str)
+    ordenado = ordenado.set_index("categoria").reindex(ordem)
+    ordenado = ordenado.dropna(subset=["taxa_percentual"])
+    if ordenado.empty:
+        raise ValueError("A ordem informada não corresponde às categorias do resumo.")
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(9, 5))
+    else:
+        fig = ax.figure
+
+    posicoes = range(len(ordenado))
+    ax.plot(
+        list(posicoes),
+        ordenado["taxa_percentual"],
+        marker="o",
+        color="#4C78A8",
+        linewidth=2,
+        label="Taxa no período",
+    )
+    referencia = ax.axhline(
+        taxa_geral,
+        color="#D62728",
+        linestyle="--",
+        linewidth=1.5,
+        label=f"Taxa geral: {taxa_geral:.2f}%",
+    )
+    ax.set_xticks(list(posicoes), ordenado.index, rotation=30, ha="right")
+    ax.set_title(f"Taxa de acidentes fatais por {coluna}")
+    ax.set_xlabel(coluna)
+    ax.set_ylabel("Acidentes fatais (%)")
+    ax.yaxis.set_major_formatter(lambda valor, _: f"{valor:.0f}%")
+    ax.grid(axis="y", alpha=0.22)
+    ax.legend(handles=[referencia], loc="upper right")
+    ax.set_ylim(0, max(ordenado["taxa_percentual"].max(), taxa_geral) * 1.2 + 1)
+    fig.tight_layout()
+    return fig, ax
+
+
+def plotar_coordenadas_por_alvo(
+    df: pd.DataFrame,
+    coluna_alvo: str = COLUNA_ALVO,
+    ax=None,
+):
+    """Mostra latitude e longitude, diferenciando acidentes fatais e não fatais."""
+    _validar_dados(df, "latitude", coluna_alvo)
+    if "longitude" not in df.columns:
+        raise KeyError("Coluna inexistente no DataFrame: longitude")
+
+    latitude = pd.to_numeric(df["latitude"], errors="coerce")
+    longitude = pd.to_numeric(df["longitude"], errors="coerce")
+    alvo = pd.to_numeric(df[coluna_alvo], errors="raise")
+    mascara_valida = latitude.notna() & longitude.notna()
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(9, 7))
+    else:
+        fig = ax.figure
+
+    configuracoes = [
+        (0, "Não fatal", "#7F8C8D", 0.2),
+        (1, "Fatal", "#D62728", 0.55),
+    ]
+    for classe, rotulo, cor, alpha in configuracoes:
+        mascara = mascara_valida & alvo.eq(classe)
+        ax.scatter(
+            longitude.loc[mascara],
+            latitude.loc[mascara],
+            s=9 if classe == 0 else 12,
+            alpha=alpha,
+            color=cor,
+            label=f"{rotulo} (n={formatar_milhar(int(mascara.sum()))})",
+            linewidths=0,
+        )
+
+    ax.set_title("Localização dos acidentes por classe do desfecho")
+    ax.set_xlabel("Longitude")
+    ax.set_ylabel("Latitude")
+    ax.grid(alpha=0.2)
+    ax.legend(loc="best")
+    fig.tight_layout()
+    return fig, ax
+
+
+def gerar_nome_figura(coluna: str, prefixo: str = "02c_taxa_fatais") -> str:
     """Gera o nome padronizado da figura para uma variável categórica."""
     nome_seguro = (
         coluna.strip().lower()
         .replace(" ", "_")
         .replace("-", "_")
     )
-    return f"02c_taxa_fatais_{nome_seguro}.png"
+    return f"{prefixo}_{nome_seguro}.png"
 
 
 def salvar_figura(
@@ -208,10 +354,11 @@ def salvar_figura(
     coluna: str,
     pasta: Path = PASTA_FIGURAS,
     dpi: int = DPI_FIGURA,
+    prefixo: str = "02c_taxa_fatais",
 ) -> Path:
     """Cria o diretório, salva a figura e fecha para liberar memória."""
     pasta.mkdir(parents=True, exist_ok=True)
-    caminho = pasta / gerar_nome_figura(coluna)
+    caminho = pasta / gerar_nome_figura(coluna, prefixo)
     fig.savefig(caminho, dpi=dpi, bbox_inches="tight")
     LOGGER.info("Figura salva em %s", caminho)
     plt.close(fig)
