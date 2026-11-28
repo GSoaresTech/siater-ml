@@ -90,6 +90,12 @@ Gráfico que agrupa valores em intervalos e mostra quantos registros caem em cad
 
 **Exemplo:** o histograma de pessoas mostra a concentração de acidentes com poucas pessoas e a cauda de registros com valores maiores.
 
+## Imputação
+
+Preenchimento de valores ausentes por uma regra, como a mediana da coluna ou uma constante. A regra é aprendida só no treino, dentro do *pipeline*, para não levar informação do teste ao modelo.
+
+**Exemplo:** `uop` tem 30 nulos no treino e recebe a constante `"ausente"`, que preserva a informação de que o campo não foi informado. Se `pessoas` chegar vazia num chamado, recebe a mediana do treino, 2 pessoas. A decisão está no [ADR 0006](adr/0006-preprocessing-strategies.md).
+
 ## Informação mútua
 
 Medida de dependência entre variáveis, expressa em nats no scikit-learn. No notebook 02b, ordena as candidatas pela informação compartilhada com `alvo_fatal`; alta cardinalidade pode inflar a estimativa.
@@ -110,15 +116,39 @@ Medida de dependência entre variáveis, expressa em nats no scikit-learn. No no
 
 Teste que compara distribuições de dois grupos independentes usando postos. No notebook 02b, compara, por exemplo, a distribuição de `veiculos` entre acidentes fatais e não fatais no treino.
 
+## One-hot encoding
+
+Codificação de uma variável categórica em colunas 0/1, uma por categoria, em que só a coluna da categoria observada vale 1. Categorias raras podem ser agrupadas numa coluna única, para limitar o número de colunas.
+
+**Exemplo:** `fase_dia` vira 4 colunas, e um acidente em "Pleno dia" tem 1 em `fase_dia_Pleno dia` e 0 nas outras três. Em `municipio_uf`, os 1.636 municípios com menos de 70 acidentes no treino dividem a coluna `municipio_uf_infrequent_sklearn`.
+
 ## Outlier
 
 Valor muito distante do padrão da maioria dos registros. Pode ser erro de registro ou ocorrência real e rara, então precisa ser investigado antes de ser removido.
 
 **Exemplo:** em `veiculos`, a mediana é 2 e o máximo é 82. O registro com 82 veículos e apenas 2 pessoas, classificado como incêndio, é suspeito de erro de digitação.
 
+## Padronização
+
+*Standardization*. Transformação que subtrai a média e divide pelo desvio-padrão, deixando a coluna com média 0 e desvio 1. Modelos baseados em distância ou com penalização, como KNN e Regressão Logística, precisam dela; árvores não.
+
+**Exemplo:** sem padronização, `km` (de 0 a 1.248) pesaria muito mais na distância do KNN do que `latitude`. O `StandardScaler` aprende no treino a média de `km`, 259,76, e a aplica igual ao teste e à interface.
+
+## Pipeline
+
+Sequência de etapas encadeadas num único objeto, da transformação dos dados ao modelo. No scikit-learn, `Pipeline` garante que cada etapa que aprende com os dados seja ajustada só no treino de cada *fold*.
+
+**Exemplo:** `criar_pipeline(modelo)`, em `src/pipeline.py`, encadeia a criação das *features*, a imputação, o *one-hot encoding*, a padronização e o modelo. O mesmo objeto é avaliado na validação cruzada e exportado com `joblib` para a interface.
+
 ## Qui-quadrado de independência
 
 Teste de associação entre variáveis categóricas por comparação de frequências observadas e esperadas. No notebook 02b, cruza `tipo_pista` com `alvo_fatal` no treino; frequências esperadas pequenas podem comprometer a aproximação.
+
+## Transformação logarítmica
+
+Aplicação de um logaritmo para comprimir valores grandes e reduzir a assimetria de uma distribuição, sem mudar a ordem dos valores. `log1p` calcula log(1 + x) e aceita zero.
+
+**Exemplo:** no treino, `pessoas` tem mediana 2 e máximo 76, com assimetria de 11,8. Depois de `log1p`, a assimetria cai para 1,0, e o acidente com 76 pessoas continua sendo o maior, sem dominar a padronização.
 
 ## Validação cruzada
 
