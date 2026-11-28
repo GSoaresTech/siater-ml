@@ -21,7 +21,7 @@ Erros na alocação do tipo de ambulância geram dois impactos críticos para a 
 Desenvolver um projeto aplicado de classificação supervisionada utilizando a base de dados pública da Polícia Rodoviária Federal para prever a probabilidade de ocorrência de vítimas fatais em acidentes rodoviários, disponibilizando a metodologia, a análise exploratória e a avaliação dos modelos de Inteligência Artificial numa interface interativa aberta ao público.
 
 ## 4. Escopo de Treinamento e Escopo de Atuação
-* **Escopo de Treinamento (Nacional):** a base disponível para a futura divisão entre treino e teste contém 72.529 registros de todo o território nacional em 2025. Isso inclui a linha sem `classificacao_acidente`, cujo alvo fatal é conhecido por `mortos = 1` ([ADR 0002](docs/adr/0002-target-variable.md)). A quantidade efetivamente usada no treino será definida após a divisão.
+* **Escopo de Treinamento (Nacional):** a base contém 72.529 registros de todo o território nacional em 2025, incluindo a linha sem `classificacao_acidente`, cujo alvo fatal é conhecido por `mortos = 1` ([ADR 0002](docs/adr/0002-target-variable.md)). A divisão estratificada proposta de 80% para treino e 20% para teste reserva 58.023 registros para treino e 14.506 para teste ([ADR 0005](docs/adr/0005-statistical-feature-selection.md)).
 * **Escopo de Atuação e Estudo de Caso (Pernambuco):** utiliza os 3.013 acidentes de 2025 registrados com `uf == "PE"`, incluindo ocorrências registradas por outras regionais da PRF. O recorte geográfico apoia o estudo estadual, mas não comprova qual central de regulação médica atende cada local ([ADR 0003](docs/adr/0003-pernambuco-scope.md)).
 
 ## 5. Arquitetura do Repositório
