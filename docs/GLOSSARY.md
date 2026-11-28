@@ -4,7 +4,7 @@ Termos de ciência de dados e aprendizado de máquina usados no SIATER-ML, em or
 
 Quem introduzir um termo técnico novo deve incluí-lo aqui no mesmo PR (ver [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
-**Como ler os exemplos:** os números da base foram calculados a partir do `datatran2025.csv`. A divisão 80/20 é proposta no [ADR 0005](adr/0005-statistical-feature-selection.md); os exemplos com 5 *folds* são ilustrativos, pois o número de *folds* ainda não foi decidido.
+**Como ler os exemplos:** os números da base foram calculados a partir do `datatran2025.csv`. A divisão 80/20 é proposta no [ADR 0005](adr/0005-statistical-feature-selection.md), e os 5 *folds* da validação cruzada, no [ADR 0008](adr/0008-optimization-metric.md).
 
 ---
 
@@ -13,6 +13,18 @@ Quem introduzir um termo técnico novo deve incluí-lo aqui no mesmo PR (ver [CO
 *Accuracy.* Proporção de previsões corretas entre todas as previsões feitas. Engana quando as classes são muito desiguais.
 
 **Exemplo:** como 67.319 dos 72.529 acidentes não tiveram vítimas fatais, um modelo que responde sempre "não fatal" acerta 92,82% dos casos e, ainda assim, não identifica nenhum acidente fatal.
+
+## AUPRC
+
+*Area Under the Precision-Recall Curve*, área sob a curva de precisão e sensibilidade. Resume a precisão do modelo em cada nível de sensibilidade, sem depender do limiar, e parte da proporção de positivos num modelo sem informação; no scikit-learn, `average_precision`.
+
+**Exemplo:** o *baseline* tem AUPRC de 0,0718 na validação cruzada do treino, igual à proporção de fatais. Em Pernambuco, com 10,02% de fatais, o piso seria 0,1002. É a métrica que escolhe os hiperparâmetros no Grid Search ([ADR 0008](adr/0008-optimization-metric.md)).
+
+## AUROC
+
+*Area Under the ROC Curve*, área sob a curva ROC (*Receiver Operating Characteristic*), que cruza a sensibilidade com a taxa de falsos positivos em todos os limiares. Equivale à chance de um acidente fatal sorteado receber nota maior que um não fatal sorteado; um modelo sem informação vale 0,5.
+
+**Exemplo:** num *fold* de validação com 834 fatais e 10.771 não fatais, pegar 80% dos fatais com 10% de falsos positivos parece bom na curva ROC, mas são 1.077 alarmes falsos para 667 acertos. Os muitos não fatais deixam a taxa de falsos positivos pequena e fazem a AUROC parecer melhor do que o modelo é para a classe fatal.
 
 ## Baseline
 
@@ -60,6 +72,30 @@ Situação em que uma classe tem muito mais exemplos que a outra. O modelo tende
 
 **Exemplo:** no boxplot de `veiculos`, a caixa mostra a concentração em torno de 1 a 2 veículos e os pontos mais distantes destacam acidentes com quantidades maiores.
 
+## Especificidade
+
+*Specificity*, ou taxa de verdadeiros negativos. Proporção dos negativos reais que o modelo classifica como negativos, VN / (VN + FP), com VN os verdadeiros negativos e FP os falsos positivos.
+
+**Exemplo:** o *baseline* que sempre responde "não fatal" tem especificidade de 100% e sensibilidade zero. Com 67.319 não fatais na base, uma especificidade de 90% ainda significa 6.732 envios desnecessários de ambulância avançada.
+
+## Falso negativo
+
+*False negative* (FN). Caso positivo que o modelo classifica como negativo.
+
+**Exemplo:** um acidente com `mortos > 0` classificado como não fatal: a central envia a ambulância básica a uma vítima grave. Pela estimativa do README, é o erro mais caro do problema; os valores ainda serão conferidos na #27.
+
+## Falso positivo
+
+*False positive* (FP). Caso negativo que o modelo classifica como positivo.
+
+**Exemplo:** um acidente sem mortos classificado como fatal: a ambulância avançada sai sem necessidade, a um custo estimado no README entre R$ 650 e R$ 1.150 por saída (a conferir na #27), e a região fica descoberta enquanto ela está ocupada.
+
+## F-beta
+
+*F-beta score*. Média harmônica ponderada da precisão (P) e da sensibilidade (S), F_beta = (1 + beta²) · P · S / (beta² · P + S), que depende do limiar de decisão. Com beta = 1 é o F1; com beta = 2, o F2, que dá mais peso à sensibilidade.
+
+**Exemplo:** um modelo que pega 80% dos fatais com precisão de 20% tem F1 de 0,32 e F2 de 0,50 (valores ilustrativos). O F2 está em `METRICAS_AVALIACAO`, como `make_scorer(fbeta_score, beta=2)`, e o maior F2 escolhe o limiar na #19 ([ADR 0008](adr/0008-optimization-metric.md)).
+
 ## Feature
 
 Variável preditora, ou atributo: cada coluna usada como entrada do modelo para prever a variável-alvo.
@@ -70,7 +106,7 @@ Variável preditora, ou atributo: cada coluna usada como entrada do modelo para 
 
 Cada uma das partes em que os dados de treino são divididos na validação cruzada. Em cada rodada, um *fold* serve de validação e os demais servem de treino.
 
-**Exemplo:** no cenário ilustrativo, o treino tem cerca de 58 mil acidentes (80% de 72.529), dos quais cerca de 4.170 são fatais. Com 5 *folds*, cada parte tem cerca de 11.600 acidentes e 830 fatais. Em cada rodada, 4 partes treinam o modelo e a parte restante o avalia.
+**Exemplo:** o treino da `dividir_treino_teste()` tem 58.023 acidentes, dos quais 4.168 são fatais. Com os 5 *folds* do `CV` de `src/config.py`, cada parte tem cerca de 11.605 acidentes e 834 fatais. Em cada rodada, 4 partes treinam o modelo e a parte restante o avalia.
 
 ## Grid Search
 
@@ -110,7 +146,7 @@ Medida de dependência entre variáveis, expressa em nats no scikit-learn. No no
 
 *Threshold*. Probabilidade a partir da qual o modelo classifica um acidente como positivo (fatal). O padrão é 0,5, mas pode ser ajustado ao custo de cada tipo de erro.
 
-**Exemplo:** como só 7,18% dos acidentes são fatais (cerca de 1 fatal para cada 13 não fatais), um limiar de 0,5 deixa passar muitos casos graves. Baixá-lo aumenta a sensibilidade, mas gera mais falsos positivos, isto é, mais envios desnecessários de ambulância avançada. O limiar deve ser escolhido só com dados de treino.
+**Exemplo:** como só 7,18% dos acidentes são fatais (cerca de 1 fatal para cada 13 não fatais), um limiar de 0,5 deixa passar muitos casos graves. Baixá-lo aumenta a sensibilidade, mas gera mais falsos positivos, isto é, mais envios desnecessários de ambulância avançada. O limiar deve ser escolhido só com dados de treino: na #19, é o que maximiza o F2 nas previsões fora do *fold* ([ADR 0008](adr/0008-optimization-metric.md)).
 
 ## Mann–Whitney U
 
@@ -140,9 +176,27 @@ Sequência de etapas encadeadas num único objeto, da transformação dos dados 
 
 **Exemplo:** `criar_pipeline(modelo)`, em `src/pipeline.py`, encadeia a criação das *features*, a imputação, o *one-hot encoding*, a padronização e o modelo. O mesmo objeto é avaliado na validação cruzada e exportado com `joblib` para a interface.
 
+## Precisão
+
+*Precision*, ou valor preditivo positivo. Proporção dos casos classificados como positivos que são positivos de fato, VP / (VP + FP), com VP os verdadeiros positivos; não se confunde com a acurácia.
+
+**Exemplo:** classificar todo acidente como fatal dá precisão de 7,18%: só 5.210 dos 72.529 alertas estariam certos. No problema, precisão baixa significa muitas saídas desnecessárias de ambulância avançada.
+
+## Previsão fora do fold
+
+*Out-of-fold prediction*. Previsão de cada registro do treino feita pelo modelo ajustado nos outros *folds*, que não viu esse registro; no scikit-learn, `cross_val_predict`.
+
+**Exemplo:** com os 5 *folds* do `CV`, cada um dos 58.023 acidentes do treino recebe a probabilidade de um modelo treinado nos outros cerca de 46.400. A #19 escolhe o limiar de decisão sobre essas previsões, sem tocar no teste ([ADR 0008](adr/0008-optimization-metric.md)).
+
 ## Qui-quadrado de independência
 
 Teste de associação entre variáveis categóricas por comparação de frequências observadas e esperadas. No notebook 02b, cruza `tipo_pista` com `alvo_fatal` no treino; frequências esperadas pequenas podem comprometer a aproximação.
+
+## Sensibilidade
+
+*Recall*, ou taxa de verdadeiros positivos. Proporção dos positivos reais que o modelo identifica, VP / (VP + FN), com FN os falsos negativos.
+
+**Exemplo:** o *baseline* tem sensibilidade zero, porque não identifica nenhum dos 5.210 fatais, e responder sempre "fatal" dá 100%. Por isso a sensibilidade nunca é usada sozinha para escolher um modelo.
 
 ## Transformação logarítmica
 
@@ -154,7 +208,7 @@ Aplicação de um logaritmo para comprimir valores grandes e reduzir a assimetri
 
 *Cross-validation* (CV). Técnica que divide o treino em *folds*, treina e valida o modelo várias vezes, alternando o *fold* de validação, e resume o resultado pela média. Dá uma estimativa de desempenho mais estável do que uma única divisão.
 
-**Exemplo:** usada junto com o Grid Search para comparar os hiperparâmetros sem tocar no conjunto de teste, que fica reservado para a avaliação final.
+**Exemplo:** usada junto com o Grid Search para comparar os hiperparâmetros sem tocar no conjunto de teste, que fica reservado para a avaliação final. O `CV` de `src/config.py` é estratificado: cada um dos 5 *folds* mantém os 7,18% de fatais ([ADR 0008](adr/0008-optimization-metric.md)).
 
 ## Valor ausente
 
