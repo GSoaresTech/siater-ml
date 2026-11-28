@@ -1,10 +1,22 @@
-"""Funções de transformação determinísticas do pipeline de dados."""
+"""Transformações do pipeline de dados: features determinísticas e pré-processamento.
+
+As funções da #12 (``criar_features_temporais`` e ``explodir_tracado_via``) não
+aprendem com os dados. O pré-processador da #13 aprende (imputação, codificação
+e escala) e por isso só é ajustado dentro de um ``Pipeline``, no treino de cada
+*fold* (CONTRIBUTING, seção 7, regra 3).
+"""
 
 import logging
 import re
 import unicodedata
 
+import numpy as np
 import pandas as pd
+from imblearn.pipeline import Pipeline as PipelineImblearn
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 
 LOGGER = logging.getLogger(__name__)
@@ -289,3 +301,279 @@ def explodir_tracado_via(df: pd.DataFrame) -> pd.DataFrame:
     resultado["tracado_outros"] = indicador_outros
 
     return resultado
+
+
+COLUNA_MUNICIPIO = "municipio"
+COLUNA_UF = "uf"
+COLUNA_MUNICIPIO_UF = "municipio_uf"
+COLUNA_USO_SOLO = "uso_solo"
+
+# Colunas que o pré-processador usa: as 14 selecionadas pela #9 (ADR 0005),
+# com ``municipio`` combinado à ``uf``, ``tracado_via`` expandida pela #12 e a
+# ``hora`` da #12 (ADR 0007). O ColumnTransformer descarta todo o resto,
+# inclusive as colunas de desfecho e ``mes`` e ``fim_de_semana``.
+COLUNAS_CONTAGEM = ["pessoas", "veiculos"]
+COLUNAS_NUMERICAS = ["km", *COLUNAS_CONTAGEM, "latitude"]
+COLUNAS_CATEGORICAS = [
+    COLUNA_UF,
+    "br",
+    COLUNA_MUNICIPIO_UF,
+    "tipo_acidente",
+    "fase_dia",
+    "tipo_pista",
+    "delegacia",
+    "uop",
+    "hora",
+]
+COLUNAS_BINARIAS = [*COLUNAS_TRACADO, COLUNA_USO_SOLO]
+
+# Rótulos que a PRF usa no lugar de um valor ausente (#5, notebook 01c).
+ROTULOS_AUSENTES = ("Ignorado", "Não Informado")
+VALOR_AUSENTE = "ausente"
+USO_SOLO_BINARIO = {"sim": 1, "não": 0, "nao": 0}
+
+# Categoria com menos registros que isto no treino vai para o grupo de raras.
+# Com 7,18% de fatais (ADR 0002), 70 registros dão cerca de 5 fatais esperados,
+# o mínimo para a taxa da categoria não depender de um ou dois casos (ADR 0006).
+MIN_FREQUENCIA_CATEGORIA = 70
+
+
+def preparar_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Cria as features determinísticas a partir das colunas brutas da PRF.
+
+    É o primeiro passo de ``criar_pipeline``. Aplica as funções da #12 e
+    combina ``municipio`` com ``uf``, porque 35 nomes de município aparecem
+    em mais de uma UF (#5): sem a UF, os acidentes de cidades homônimas
+    seriam somados na mesma categoria. Nada aqui aprende com os dados, então
+    o resultado de uma linha não depende das outras. Por isso a etapa pode
+    ficar dentro do modelo exportado, que passa a receber as colunas brutas
+    de um chamado.
+
+    Args:
+        df: DataFrame com as colunas brutas, incluindo ``horario``,
+            ``data_inversa``, ``dia_semana``, ``tracado_via``, ``municipio``
+            e ``uf``.
+
+    Returns:
+        Cópia do DataFrame com ``hora``, ``mes``, ``fim_de_semana``, os
+        indicadores ``tracado_*`` e ``municipio_uf``.
+
+    Raises:
+        KeyError: Se faltar ``municipio``, ``uf`` ou uma coluna exigida pelas
+            funções da #12.
+        ValueError: Se ``municipio_uf`` já existir, ou repassado das funções
+            da #12.
+        TypeError: Se ``df`` não for um pandas.DataFrame.
+    """
+    _validar_dataframe(df, (COLUNA_MUNICIPIO, COLUNA_UF))
+    if COLUNA_MUNICIPIO_UF in df.columns:
+        raise ValueError(
+            "Colunas de saída já existem e não serão sobrescritas: "
+            + COLUNA_MUNICIPIO_UF
+        )
+
+    resultado = explodir_tracado_via(criar_features_temporais(df))
+    municipio = resultado[COLUNA_MUNICIPIO].astype("string").str.strip()
+    uf = resultado[COLUNA_UF].astype("string").str.strip()
+    resultado[COLUNA_MUNICIPIO_UF] = municipio + "/" + uf
+    return resultado
+
+
+def aplicar_log_contagens(X: pd.DataFrame) -> pd.DataFrame:
+    """Aplica ``log1p`` em ``pessoas`` e ``veiculos``, as contagens de cauda longa.
+
+    A #4 recomendou não remover os extremos, porque engavetamentos e ônibus
+    são ocorrências reais. Sem transformação, porém, a padronização fica
+    dominada por eles: no treino, a mediana das duas colunas é 2 e os máximos
+    são 76 pessoas e 31 veículos. ``log1p`` reduz a assimetria de 11,8 para
+    1,0 em ``pessoas`` e de 3,0 para 0,8 em ``veiculos``, mantém a ordem dos
+    valores e não aprende nada com os dados (ADR 0006). As demais colunas
+    passam sem alteração.
+
+    Args:
+        X: DataFrame com as colunas numéricas, entre elas ``pessoas`` e
+            ``veiculos``.
+
+    Returns:
+        Cópia de ``X`` com as duas contagens em escala ``log(1 + x)``.
+
+    Raises:
+        KeyError: Se faltar ``pessoas`` ou ``veiculos``.
+        ValueError: Se uma contagem for negativa, o que indica erro de entrada.
+        TypeError: Se ``X`` não for um pandas.DataFrame.
+    """
+    _validar_dataframe(X, tuple(COLUNAS_CONTAGEM))
+    resultado = X.copy()
+    for coluna in COLUNAS_CONTAGEM:
+        valores = pd.to_numeric(resultado[coluna], errors="raise").astype("float64")
+        if (valores < 0).any():
+            raise ValueError(f"A coluna '{coluna}' contém contagem negativa.")
+        resultado[coluna] = np.log1p(valores)
+    return resultado
+
+
+def padronizar_categoricas(X: pd.DataFrame) -> pd.DataFrame:
+    """Converte as categóricas em texto e marca os ausentes disfarçados como nulos.
+
+    ``br`` e ``hora`` chegam como inteiros, mas são códigos: a BR-116 não é
+    "maior" que a BR-101. Convertidas em texto, entram no *one-hot encoding*
+    como categorias. "Ignorado" e "Não Informado" viram nulo para receber o
+    mesmo tratamento dos ausentes reais no ``SimpleImputer``. Na base de 2025
+    esses rótulos só aparecem em colunas descartadas pela #9; a conversão
+    protege a entrada da interface.
+
+    Args:
+        X: DataFrame com as colunas categóricas.
+
+    Returns:
+        DataFrame com dtype ``object`` e ``np.nan`` nos ausentes, o formato
+        que o ``SimpleImputer`` reconhece como ausente.
+
+    Raises:
+        TypeError: Se ``X`` não for um pandas.DataFrame ou se uma coluna
+            numérica tiver valor não inteiro.
+    """
+    _validar_dataframe(X, ())
+    resultado = pd.DataFrame(index=X.index)
+    for coluna in X.columns:
+        serie = X[coluna]
+        if pd.api.types.is_float_dtype(serie):
+            # Um nulo faz o pandas ler br como float; sem isto, 101 viraria "101.0".
+            serie = serie.astype("Int64")
+        texto = serie.astype("string").str.strip()
+        texto = texto.mask(texto.isin(ROTULOS_AUSENTES))
+        resultado[coluna] = texto.astype(object).where(texto.notna(), np.nan)
+    return resultado
+
+
+def converter_uso_solo(X: pd.DataFrame) -> pd.DataFrame:
+    """Converte ``uso_solo`` de "Sim"/"Não" em 1/0; os ``tracado_*`` passam direto.
+
+    ``uso_solo`` tem só duas categorias, então uma coluna 0/1 guarda a mesma
+    informação que o *one-hot encoding*, sem a coluna redundante. Valor
+    diferente de "Sim" ou "Não" vira nulo, emite ``LOGGER.warning`` e é
+    imputado depois pelo valor mais frequente do treino.
+
+    Args:
+        X: DataFrame com as colunas binárias, entre elas ``uso_solo``.
+
+    Returns:
+        Cópia de ``X`` com ``uso_solo`` em float, com 1, 0 ou nulo.
+
+    Raises:
+        KeyError: Se faltar ``uso_solo``.
+        TypeError: Se ``X`` não for um pandas.DataFrame.
+    """
+    _validar_dataframe(X, (COLUNA_USO_SOLO,))
+    resultado = X.copy()
+    texto = resultado[COLUNA_USO_SOLO].astype("string").str.strip().str.lower()
+    convertido = texto.map(USO_SOLO_BINARIO).astype("float64")
+    invalidos = int((convertido.isna() & texto.notna()).sum())
+    if invalidos:
+        LOGGER.warning(
+            "A coluna '%s' contém %d valor(es) diferente(s) de Sim ou Não; "
+            "serão imputados pelo valor mais frequente do treino.",
+            COLUNA_USO_SOLO,
+            invalidos,
+        )
+    resultado[COLUNA_USO_SOLO] = convertido
+    return resultado
+
+
+def criar_preprocessador() -> ColumnTransformer:
+    """Cria o ColumnTransformer que imputa, codifica e padroniza as features.
+
+    Imputação, codificação e escala aprendem com os dados. Ajustadas na base
+    inteira, levariam informação do teste para o modelo; por isso o objeto é
+    devolvido sem ajuste, para ser treinado dentro do ``Pipeline`` em cada
+    *fold* (ADR 0006). Espera a saída de ``preparar_features`` e tem três
+    ramos:
+
+    - ``numericas`` (``COLUNAS_NUMERICAS``): ``log1p`` nas contagens,
+      imputação pela mediana do treino e ``StandardScaler``, que a Regressão
+      Logística e o KNN exigem e as árvores ignoram;
+    - ``categoricas`` (``COLUNAS_CATEGORICAS``): texto, ausentes disfarçados
+      como nulo, imputação pela constante ``"ausente"`` e ``OneHotEncoder``.
+      Categorias com menos de ``MIN_FREQUENCIA_CATEGORIA`` registros no treino
+      e categorias nunca vistas vão para a coluna ``*_infrequent_sklearn``;
+    - ``binarias`` (``COLUNAS_BINARIAS``): ``uso_solo`` em 0/1 e imputação
+      pelo valor mais frequente do treino.
+
+    Colunas fora das três listas são descartadas, inclusive as de desfecho.
+    A saída é uma matriz esparsa: são cerca de 780 colunas com 2% de valores
+    diferentes de zero, e a versão densa ocuparia cerca de 360 MB só no treino.
+    Os nomes das colunas de saída saem de ``get_feature_names_out()``.
+
+    Returns:
+        ColumnTransformer ainda não ajustado.
+    """
+    numericas = Pipeline([
+        ("log_contagens", FunctionTransformer(
+            aplicar_log_contagens, feature_names_out="one-to-one"
+        )),
+        ("imputador", SimpleImputer(strategy="median")),
+        ("escala", StandardScaler()),
+    ])
+    categoricas = Pipeline([
+        ("texto", FunctionTransformer(
+            padronizar_categoricas, feature_names_out="one-to-one"
+        )),
+        ("imputador", SimpleImputer(strategy="constant", fill_value=VALOR_AUSENTE)),
+        ("codificador", OneHotEncoder(
+            handle_unknown="infrequent_if_exist",
+            min_frequency=MIN_FREQUENCIA_CATEGORIA,
+        )),
+    ])
+    binarias = Pipeline([
+        ("uso_solo", FunctionTransformer(
+            converter_uso_solo, feature_names_out="one-to-one"
+        )),
+        ("imputador", SimpleImputer(strategy="most_frequent")),
+    ])
+    return ColumnTransformer(
+        [
+            ("numericas", numericas, COLUNAS_NUMERICAS),
+            ("categoricas", categoricas, COLUNAS_CATEGORICAS),
+            ("binarias", binarias, COLUNAS_BINARIAS),
+        ],
+        remainder="drop",
+        # Sempre esparsa, para o tipo da saída não depender da densidade do lote.
+        sparse_threshold=1.0,
+    )
+
+
+def criar_pipeline(modelo, amostrador=None):
+    """Monta o Pipeline completo: features, pré-processador, amostrador e modelo.
+
+    Os quatro notebooks de modelagem (#15 a #18) usam esta função para que a
+    comparação entre modelos parta exatamente do mesmo pré-processamento, e a
+    #19 exporta o resultado com ``joblib``. Como o primeiro passo é
+    ``preparar_features``, o modelo exportado recebe as colunas brutas de um
+    chamado. Todo passo usa função nomeada deste módulo, nunca ``lambda``,
+    para o ``joblib.load`` funcionar na interface.
+
+    Com ``amostrador`` (#18), usa o ``Pipeline`` do imbalanced-learn, que
+    reamostra só no ``fit``: a validação de cada *fold* e o teste continuam
+    com a proporção real de fatais.
+
+    Os nomes dos passos (``features``, ``preprocessador``, ``amostrador`` e
+    ``modelo``) são os prefixos dos hiperparâmetros no Grid Search, por
+    exemplo ``modelo__C``. Os nomes das colunas que chegam ao modelo saem de
+    ``pipeline.named_steps["preprocessador"].get_feature_names_out()``.
+
+    Args:
+        modelo: Estimador do scikit-learn ainda não ajustado.
+        amostrador: Reamostrador do imbalanced-learn, como ``SMOTE``, ou
+            ``None`` para não reamostrar.
+
+    Returns:
+        ``sklearn.pipeline.Pipeline`` sem amostrador, ou
+        ``imblearn.pipeline.Pipeline`` com amostrador, ainda não ajustado.
+    """
+    passos = [
+        ("features", FunctionTransformer(preparar_features)),
+        ("preprocessador", criar_preprocessador()),
+    ]
+    if amostrador is None:
+        return Pipeline([*passos, ("modelo", modelo)])
+    return PipelineImblearn([*passos, ("amostrador", amostrador), ("modelo", modelo)])
