@@ -82,6 +82,14 @@ python -c "from src.dados import carregar_datatran; print(carregar_datatran().sh
 
 No VS Code, selecione o interpretador `.venv` como *kernel* dos notebooks.
 
+Para abrir a interface, também a partir da raiz:
+
+```bash
+streamlit run app/app.py
+```
+
+O Streamlit mostra o endereço local (por padrão, `http://localhost:8501`). As quatro partes da interface ficam no menu lateral, e cada página nova precisa ser registrada em `app/app.py`.
+
 ## 7. Como Contribuir
 
 Fluxo de Issues, branches, commits, PRs, nomenclatura e registro de decisões estão em [CONTRIBUTING.md](CONTRIBUTING.md). As decisões metodológicas ficam em [docs/adr/](docs/adr/).
