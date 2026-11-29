@@ -14,6 +14,7 @@ Cada arquivo desta pasta registra uma decisão metodológica ou de arquitetura d
 | [0006](0006-preprocessing-strategies.md) | Estratégias de imputação, codificação, escala e *outliers* | Proposto | #13 |
 | [0007](0007-hour-as-temporal-feature.md) | `hora` como única *feature* temporal do modelo | Proposto | #13 |
 | [0008](0008-optimization-metric.md) | AUPRC no *Grid Search*, 5 *folds* estratificados e maior F2 como critério do limiar | Proposto | #14 |
+| [0009](0009-class-balancing-strategy.md) | Modelo sem balanceamento de classes: nem `class_weight` nem reamostragem | Proposto | #18 |
 
 ## Decisões previstas
 
@@ -22,5 +23,4 @@ Decisões que as Issues abertas devem registrar. Cada uma ganha número quando o
 | Decisão | Issue |
 |---|---|
 | Tratamento dos valores raros de `tracado_via` | #12 |
-| Estratégia de balanceamento de classes | #18 |
 | Limiar de decisão do modelo final | #19 |
