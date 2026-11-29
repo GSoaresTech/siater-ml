@@ -1,0 +1,251 @@
+{
+  "versao_esquema": 1,
+  "issue": 20,
+  "recorte": {
+    "criterio": "uf == 'PE'",
+    "adr": "docs/adr/0003-pernambuco-scope.md"
+  },
+  "modelo": {
+    "nome": "regressao_logistica",
+    "caminho": "models/modelo_final.joblib",
+    "limiar": 0.011547314267223968,
+    "criterio_limiar": "menor custo empírico nas previsões fora da dobra do treino; empate pelo maior limiar"
+  },
+  "fonte_metricas_nacionais": "recalculadas neste notebook com o modelo exportado, calcular_metricas e o limiar da #19; conferidas contra a saída do 05a no limiar 0,5, porque models/results/avaliacao_final.json não está na main",
+  "amostras": {
+    "Base nacional": {
+      "acidentes": 72529,
+      "fatais": 5210,
+      "taxa_fatais_pct": 7.18
+    },
+    "PE na base": {
+      "acidentes": 3013,
+      "fatais": 302,
+      "taxa_fatais_pct": 10.02
+    },
+    "PE no treino (fora da avaliação)": {
+      "acidentes": 2455,
+      "fatais": 243,
+      "taxa_fatais_pct": 9.9
+    },
+    "PE no teste (avaliado aqui)": {
+      "acidentes": 558,
+      "fatais": 59,
+      "taxa_fatais_pct": 10.57
+    },
+    "Teste nacional": {
+      "acidentes": 14506,
+      "fatais": 1042,
+      "taxa_fatais_pct": 7.18
+    },
+    "Teste sem PE": {
+      "acidentes": 13948,
+      "fatais": 983,
+      "taxa_fatais_pct": 7.05
+    }
+  },
+  "metricas": {
+    "pernambuco": {
+      "prevalencia": 0.1057347670250896,
+      "auroc": 0.7694711456811928,
+      "auprc": 0.2962632578186657,
+      "f1": 0.19898819561551434,
+      "sensibilidade": 1.0,
+      "especificidade": 0.04809619238476954,
+      "precisao": 0.1104868913857678,
+      "acuracia": 0.14874551971326164,
+      "auprc_sobre_prevalencia": 2.8019474214036517,
+      "fracao_sinalizada": 0.956989247311828
+    },
+    "nacional": {
+      "prevalencia": 0.07183234523645388,
+      "auroc": 0.8225340796470976,
+      "auprc": 0.3118816929297447,
+      "f1": 0.14862635392009182,
+      "sensibilidade": 0.9942418426103646,
+      "especificidade": 0.11890968508615568,
+      "precisao": 0.08031630358942554,
+      "acuracia": 0.1817868468220047,
+      "auprc_sobre_prevalencia": 4.341800228060343,
+      "fracao_sinalizada": 0.889218254515373
+    },
+    "teste_sem_pe": {
+      "prevalencia": 0.07047605391453972,
+      "auroc": 0.8246537453720576,
+      "auprc": 0.31409790160514767,
+      "f1": 0.14638897213065627,
+      "sensibilidade": 0.9938962360122076,
+      "especificidade": 0.12163517161588894,
+      "precisao": 0.07901334411645775,
+      "acuracia": 0.18310868941783767,
+      "auprc_sobre_prevalencia": 4.456803185746287,
+      "fracao_sinalizada": 0.8865070260969314
+    }
+  },
+  "matriz_confusao": {
+    "pernambuco": {
+      "tn": 24,
+      "fp": 475,
+      "fn": 0,
+      "tp": 59
+    },
+    "nacional": {
+      "tn": 1601,
+      "fp": 11863,
+      "fn": 6,
+      "tp": 1036
+    },
+    "teste_sem_pe": {
+      "tn": 1577,
+      "fp": 11388,
+      "fn": 6,
+      "tp": 977
+    }
+  },
+  "precisao_pe_com_sensibilidade_especificidade_nacionais": 0.1177150391687075,
+  "intervalos_confianca": {
+    "nivel": 0.95,
+    "proporcoes": "Wilson; diferença PE − teste sem PE por Newcombe",
+    "auroc_auprc": "bootstrap estratificado por classe, intervalo percentil",
+    "f1": "sem intervalo: com os 59 fatais de PE acima do limiar, toda reamostragem tem 0 falsos negativos",
+    "n_reamostragens": 2000,
+    "semente": 42,
+    "metricas": {
+      "prevalencia": {
+        "metodo": "Wilson; diferença por Newcombe",
+        "pe": 0.1057347670250896,
+        "pe_inferior": 0.0828616567846131,
+        "pe_superior": 0.13399926885166777,
+        "nacional": 0.07183234523645388,
+        "nacional_inferior": 0.06774281206663335,
+        "nacional_superior": 0.07614859189846457,
+        "diferenca_pe_sem_pe": 0.035258713110549886,
+        "diferenca_inferior": 0.011972468801017475,
+        "diferenca_superior": 0.06382341536752305,
+        "distingue_do_acaso": true,
+        "largura_pe": 0.051137612067054666,
+        "largura_nacional": 0.008405779831831217,
+        "razao_larguras": 6.08362496878701
+      },
+      "sensibilidade": {
+        "metodo": "Wilson; diferença por Newcombe",
+        "pe": 1.0,
+        "pe_inferior": 0.9388706294732116,
+        "pe_superior": 1.0,
+        "nacional": 0.9942418426103646,
+        "nacional_inferior": 0.9874945139426821,
+        "nacional_superior": 0.9973583921196219,
+        "diferenca_pe_sem_pe": 0.006103763987792443,
+        "diferenca_inferior": -0.05511480068363489,
+        "diferenca_superior": 0.013252365343437655,
+        "distingue_do_acaso": false,
+        "largura_pe": 0.06112937052678835,
+        "largura_nacional": 0.009863878176939789,
+        "razao_larguras": 6.197295772538969
+      },
+      "especificidade": {
+        "metodo": "Wilson; diferença por Newcombe",
+        "pe": 0.04809619238476954,
+        "pe_inferior": 0.032530692560326355,
+        "pe_superior": 0.07056633317473744,
+        "nacional": 0.11890968508615568,
+        "nacional_inferior": 0.11355069577143442,
+        "nacional_superior": 0.1244860726760472,
+        "diferenca_pe_sem_pe": -0.0735389792311194,
+        "diferenca_inferior": -0.09012867069725367,
+        "diferenca_superior": -0.05040204143340167,
+        "distingue_do_acaso": true,
+        "largura_pe": 0.03803564061441109,
+        "largura_nacional": 0.01093537690461277,
+        "razao_larguras": 3.478219447412632
+      },
+      "precisao": {
+        "metodo": "Wilson; diferença por Newcombe",
+        "pe": 0.1104868913857678,
+        "pe_inferior": 0.08662896750782803,
+        "pe_superior": 0.1399089031276034,
+        "nacional": 0.08031630358942554,
+        "nacional_inferior": 0.07575008864444331,
+        "nacional_superior": 0.08513241661191624,
+        "diferenca_pe_sem_pe": 0.03147354726931005,
+        "diferenca_inferior": 0.007120333940339493,
+        "diferenca_superior": 0.06125686455628377,
+        "distingue_do_acaso": true,
+        "largura_pe": 0.05327993561977537,
+        "largura_nacional": 0.009382327967472931,
+        "razao_larguras": 5.678754335223476
+      },
+      "acuracia": {
+        "metodo": "Wilson; diferença por Newcombe",
+        "pe": 0.14874551971326164,
+        "pe_inferior": 0.1216258891469677,
+        "pe_superior": 0.18066839005626428,
+        "nacional": 0.1817868468220047,
+        "nacional_inferior": 0.17559527516524265,
+        "nacional_superior": 0.1881469113913331,
+        "diferenca_pe_sem_pe": -0.034363169704576035,
+        "diferenca_inferior": -0.06225213642510226,
+        "diferenca_superior": -0.0018185883720934909,
+        "distingue_do_acaso": true,
+        "largura_pe": 0.05904250090929658,
+        "largura_nacional": 0.012551636226090457,
+        "razao_larguras": 4.703968458436351
+      },
+      "fracao_sinalizada": {
+        "metodo": "Wilson; diferença por Newcombe",
+        "pe": 0.956989247311828,
+        "pe_inferior": 0.9368003908994105,
+        "pe_superior": 0.9709289907494458,
+        "nacional": 0.889218254515373,
+        "nacional_inferior": 0.884007297226408,
+        "nacional_superior": 0.8942231219030489,
+        "diferenca_pe_sem_pe": 0.07048222121489656,
+        "diferenca_inferior": 0.049644889183066684,
+        "diferenca_superior": 0.08542082430039583,
+        "distingue_do_acaso": true,
+        "largura_pe": 0.03412859985003536,
+        "largura_nacional": 0.010215824676640839,
+        "razao_larguras": 3.340758179618398
+      },
+      "auroc": {
+        "metodo": "bootstrap estratificado, 2000 reamostragens",
+        "pe": 0.7694711456811928,
+        "pe_inferior": 0.7098128460310451,
+        "pe_superior": 0.8246042933324276,
+        "nacional": 0.8225340796470976,
+        "nacional_inferior": 0.8095059242361518,
+        "nacional_superior": 0.8350230528726351,
+        "diferenca_pe_sem_pe": -0.05518259969086481,
+        "diferenca_inferior": -0.117043216402898,
+        "diferenca_superior": 0.0013549165590922203,
+        "distingue_do_acaso": false,
+        "largura_pe": 0.11479144730138247,
+        "largura_nacional": 0.025517128636483366,
+        "razao_larguras": 4.498603621774993
+      },
+      "auprc": {
+        "metodo": "bootstrap estratificado, 2000 reamostragens",
+        "pe": 0.2962632578186657,
+        "pe_inferior": 0.2231704723424733,
+        "pe_superior": 0.41604323974470137,
+        "nacional": 0.3118816929297447,
+        "nacional_inferior": 0.2873476290186623,
+        "nacional_superior": 0.34006736021114753,
+        "diferenca_pe_sem_pe": -0.017834643786481974,
+        "diferenca_inferior": -0.09402149533153485,
+        "diferenca_superior": 0.10369494200360733,
+        "distingue_do_acaso": false,
+        "largura_pe": 0.19287276740222806,
+        "largura_nacional": 0.05271973119248524,
+        "razao_larguras": 3.6584550611236892
+      }
+    }
+  },
+  "figura": "docs/figures/05b_matriz_confusao_pe.png",
+  "ambiente": {
+    "python": "3.13.5",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.1.0",
+    "numpy": "2.5.4"
+  }
+}

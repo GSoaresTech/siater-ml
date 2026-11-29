@@ -38,6 +38,12 @@ Modelo de referência, muito simples, que serve de piso de comparação. Qualque
 
 **Exemplo:** o *baseline* que sempre prevê a classe mais frequente (`DummyClassifier(strategy="most_frequent")`) tem 92,82% de acurácia e sensibilidade zero para acidentes fatais. O modelo final deve ser melhor que isso nas métricas que importam para o problema.
 
+## Bootstrap
+
+*Bootstrap*, ou reamostragem com reposição: estima a incerteza de uma métrica recalculando-a em muitas amostras do mesmo tamanho, sorteadas com reposição da própria amostra. Os percentis 2,5% e 97,5% dos valores obtidos formam um intervalo de confiança de 95%.
+
+**Exemplo:** no notebook 05b, os 558 acidentes de PE do teste são reamostrados 2.000 vezes, sempre com 59 fatais e 499 não fatais, e a AUROC de 0,7695 fica entre 0,7098 e 0,8246 em 95% das reamostragens. Para a sensibilidade ele não serve: como nenhum dos 59 fatais ficou abaixo do limiar, toda reamostragem dá 100%.
+
 ## Cardinalidade
 
 Número de valores distintos de uma variável categórica. Cardinalidade alta torna a codificação cara e favorece o sobreajuste (*overfitting*).
@@ -142,6 +148,12 @@ Preenchimento de valores ausentes por uma regra, como a mediana da coluna ou uma
 
 Medida de dependência entre variáveis, expressa em nats no scikit-learn. No notebook 02b, ordena as candidatas pela informação compartilhada com `alvo_fatal`; alta cardinalidade pode inflar a estimativa.
 
+## Intervalo de confiança
+
+*Confidence interval.* Faixa de valores compatíveis com os dados para uma métrica, construída para conter o valor verdadeiro em 95% das amostras possíveis, no nível de 95%. Quanto menor a amostra, mais largo o intervalo; para proporções em amostras pequenas ou perto de 0% e 100%, usa-se o intervalo de Wilson.
+
+**Exemplo:** o modelo final detectou os 59 fatais de PE do teste, uma sensibilidade de 100%, mas o intervalo de Wilson de 95% vai de 93,9% a 100%; no teste nacional, com 1.042 fatais, vai de 98,75% a 99,74%. Uma diferença entre PE e o resto do país só se distingue do acaso quando o intervalo da diferença não contém zero (notebook 05b).
+
 ## Intervalo interquartil
 
 *Interquartile Range* (IQR), ou intervalo interquartil: diferença entre o terceiro e o primeiro quartil, usada para sinalizar valores afastados. A regra comum marca abaixo de Q1 - 1,5 x IQR ou acima de Q3 + 1,5 x IQR.
@@ -193,6 +205,12 @@ Sequência de etapas encadeadas num único objeto, da transformação dos dados 
 *Precision*, ou valor preditivo positivo. Proporção dos casos classificados como positivos que são positivos de fato, VP / (VP + FP), com VP os verdadeiros positivos; não se confunde com a acurácia.
 
 **Exemplo:** classificar todo acidente como fatal dá precisão de 7,18%: só 5.210 dos 72.529 alertas estariam certos. No problema, precisão baixa significa muitas saídas desnecessárias de ambulância avançada.
+
+## Prevalência
+
+*Prevalence.* Proporção de casos positivos numa população ou amostra; no projeto, a fração de acidentes com vítima fatal. Muda a precisão e a AUPRC de um mesmo modelo, enquanto a sensibilidade e a especificidade, calculadas dentro de cada classe, não dependem diretamente dela.
+
+**Exemplo:** a prevalência é de 7,18% no teste nacional e de 10,57% nos acidentes de PE do teste. Só por essa diferença, mantidas a sensibilidade e a especificidade nacionais, a precisão do modelo final subiria de 8,03% para 11,77% (notebook 05b), sem que o modelo tivesse melhorado.
 
 ## Previsão fora do fold
 
