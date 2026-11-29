@@ -1,16 +1,26 @@
-"""Escolha empírica do limiar de decisão pelo custo dos erros."""
+"""Escolha do limiar de decisão nas previsões fora do *fold* do treino.
+
+O critério do projeto é o maior F2 (ADR 0008): prioriza a sensibilidade sem
+ignorar a precisão e depende só da ordem das probabilidades, não de uma razão
+de custos exata nem de probabilidades calibradas. As funções de custo ficam
+como análise de sensibilidade: mostram qual limiar cada razão entre o custo do
+falso negativo e o do falso positivo escolheria, mas não decidem.
+"""
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import precision_recall_curve
 from sklearn.model_selection import cross_val_predict
 
 from src.config import CV
 
-# Estimativa sem fonte conferida (Issue #27).
+# Peso da sensibilidade no F-beta que escolhe o limiar (ADR 0008).
+BETA_LIMIAR = 2
+
+# Estimativas do README sem fonte conferida (Issue #27). Entram só na análise
+# de sensibilidade, nunca na escolha do limiar.
 CUSTO_FP_BRL = 1150.0
 CUSTO_FN_BRL = 120000.0
-CUSTO_FP_FAIXA_BRL = (650.0, 1150.0)
-CUSTO_FN_OBITO_BRL = 660000.0
 RAZOES_CUSTO_PADRAO = (10.0, 30.0, 100.0, 300.0, 1000.0)
 
 
@@ -29,10 +39,52 @@ def _validar_previsoes(y, probabilidades) -> tuple[np.ndarray, np.ndarray]:
 
 
 def prever_probabilidades_fora_da_dobra(pipeline, x: pd.DataFrame, y) -> np.ndarray:
-    """Obtém uma probabilidade por linha por previsão fora da dobra no treino."""
+    """Obtém uma probabilidade por linha do treino com ``cross_val_predict``.
+
+    Cada acidente recebe a probabilidade de um modelo ajustado nos outros
+    *folds* do ``CV``, que não o viu. É a única base legítima para escolher o
+    limiar: o teste fica reservado para a avaliação (CONTRIBUTING, regra 2).
+    """
     if not isinstance(x, pd.DataFrame):
         raise TypeError("x deve ser um pandas.DataFrame.")
     return cross_val_predict(pipeline, x, y, cv=CV, method="predict_proba", n_jobs=-1)[:, 1]
+
+
+def calcular_f2_por_limiar(y, probabilidades) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Calcula F2, sensibilidade e precisão em cada limiar candidato.
+
+    Os candidatos são as próprias probabilidades, que é onde a classe prevista
+    de algum acidente muda. Classificar como fatal quem tem probabilidade
+    maior ou igual ao limiar é a mesma regra de ``prever_com_limiar``.
+
+    Returns:
+        Limiares em ordem crescente e, para cada um, F2, sensibilidade e precisão.
+    """
+    y_array, p_array = _validar_previsoes(y, probabilidades)
+    precisao, sensibilidade, limiares = precision_recall_curve(y_array, p_array)
+    # O último ponto da curva (precisão 1, sensibilidade 0) não tem limiar.
+    precisao, sensibilidade = precisao[:-1], sensibilidade[:-1]
+    peso = BETA_LIMIAR ** 2
+    denominador = peso * precisao + sensibilidade
+    f2 = np.divide(
+        (1 + peso) * precisao * sensibilidade,
+        denominador,
+        out=np.zeros_like(denominador),
+        where=denominador > 0,
+    )
+    return limiares, f2, sensibilidade, precisao
+
+
+def escolher_limiar_f2(y, probabilidades) -> float:
+    """Escolhe o limiar de maior F2; em empate, o maior limiar.
+
+    Entre limiares com o mesmo F2, o maior gera menos envios desnecessários
+    de ambulância avançada.
+    """
+    limiares, f2, _, _ = calcular_f2_por_limiar(y, probabilidades)
+    # Tolerância para empates que o arredondamento separaria por 1e-16.
+    empatados = np.isclose(f2, f2.max(), rtol=0, atol=1e-12)
+    return float(limiares[empatados].max())
 
 
 def custo_total(y, probabilidades, limiar: float, custo_fp: float, custo_fn: float) -> float:
@@ -56,8 +108,12 @@ def curva_custo_por_limiar(y, probabilidades, custo_fp: float, custo_fn: float) 
     return limiares, custos
 
 
-def escolher_limiar(y, probabilidades, custo_fp: float = CUSTO_FP_BRL, custo_fn: float = CUSTO_FN_BRL) -> float:
-    """Escolhe o menor custo; em empate, usa o maior limiar."""
+def escolher_limiar_custo(y, probabilidades, custo_fp: float = CUSTO_FP_BRL, custo_fn: float = CUSTO_FN_BRL) -> float:
+    """Escolhe o limiar de menor custo empírico; em empate, o maior limiar.
+
+    Não é o critério do projeto: depende de uma razão de custos que a #27
+    ainda vai conferir. Serve à análise de sensibilidade.
+    """
     limiares, custos = curva_custo_por_limiar(y, probabilidades, custo_fp, custo_fn)
     custo_minimo = custos.min()
     empatados = limiares[custos == custo_minimo]
@@ -65,12 +121,16 @@ def escolher_limiar(y, probabilidades, custo_fp: float = CUSTO_FP_BRL, custo_fn:
 
 
 def analise_sensibilidade(y, probabilidades) -> list[dict[str, float]]:
-    """Avalia o limiar conservador em diferentes razões FN/FP."""
+    """Mostra o limiar de menor custo em diferentes razões FN/FP.
+
+    Permite ler o limiar do F2 em termos de custo: qual razão entre os dois
+    erros levaria a um limiar parecido.
+    """
     y_array, p_array = _validar_previsoes(y, probabilidades)
     resultados = []
     for razao in RAZOES_CUSTO_PADRAO:
         custo_fn = CUSTO_FP_BRL * razao
-        limiar = escolher_limiar(y_array, p_array, CUSTO_FP_BRL, custo_fn)
+        limiar = escolher_limiar_custo(y_array, p_array, CUSTO_FP_BRL, custo_fn)
         pred = (p_array >= limiar).astype(int)
         positivos = int(pred.sum())
         tp = int(((y_array == 1) & (pred == 1)).sum())
