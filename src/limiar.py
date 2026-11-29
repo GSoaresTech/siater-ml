@@ -101,10 +101,23 @@ def custo_total(y, probabilidades, limiar: float, custo_fp: float, custo_fn: flo
 
 
 def curva_custo_por_limiar(y, probabilidades, custo_fp: float, custo_fn: float) -> tuple[np.ndarray, np.ndarray]:
-    """Devolve a grade derivada das probabilidades e seu custo empírico."""
+    """Devolve a grade derivada das probabilidades e seu custo empírico.
+
+    Conta os erros de todos os limiares de uma vez, por busca nas
+    probabilidades ordenadas de cada classe: com os cerca de 58 mil limiares
+    do treino, chamar ``custo_total`` em cada um levaria minutos.
+    """
     y_array, p_array = _validar_previsoes(y, probabilidades)
+    if custo_fp < 0 or custo_fn < 0:
+        raise ValueError("Os custos não podem ser negativos.")
     limiares = np.unique(np.concatenate(([0.0], p_array, [1.0])))
-    custos = np.array([custo_total(y_array, p_array, limiar, custo_fp, custo_fn) for limiar in limiares])
+    negativos = np.sort(p_array[y_array == 0])
+    positivos = np.sort(p_array[y_array == 1])
+    # Falso positivo: não fatal com probabilidade >= limiar.
+    falsos_positivos = len(negativos) - np.searchsorted(negativos, limiares, side="left")
+    # Falso negativo: fatal com probabilidade < limiar.
+    falsos_negativos = np.searchsorted(positivos, limiares, side="left")
+    custos = falsos_negativos * float(custo_fn) + falsos_positivos * float(custo_fp)
     return limiares, custos
 
 

@@ -6,6 +6,7 @@ from sklearn.metrics import fbeta_score
 from src.limiar import (
     analise_sensibilidade,
     calcular_f2_por_limiar,
+    curva_custo_por_limiar,
     custo_total,
     escolher_limiar_custo,
     escolher_limiar_f2,
@@ -49,6 +50,14 @@ class TestLimiarCusto(unittest.TestCase):
         p = np.array([0.9, 0.8, 0.2, 0.1])
         custo = custo_total(y, p, 0.5, 100.0, 1000.0)
         self.assertAlmostEqual(custo, 1100.0)
+
+    def test_curva_vetorizada_igual_a_custo_total(self):
+        gerador = np.random.default_rng(0)
+        y = np.array([0, 1] + list(gerador.integers(0, 2, 200)))
+        p = np.round(gerador.random(len(y)), 2)  # valores repetidos de propósito
+        limiares, custos = curva_custo_por_limiar(y, p, 3.0, 50.0)
+        esperado = [custo_total(y, p, limiar, 3.0, 50.0) for limiar in limiares]
+        np.testing.assert_allclose(custos, esperado)
 
     def test_escolhe_minimo_e_empate_pelo_maior_limiar(self):
         y = np.array([0, 0, 1, 1])
