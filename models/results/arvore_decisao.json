@@ -1,0 +1,71 @@
+{
+  "modelo": "arvore_decisao",
+  "issue": 16,
+  "metrica_otimizacao": "average_precision",
+  "melhores_parametros": {
+    "modelo__class_weight": "balanced",
+    "modelo__criterion": "entropy",
+    "modelo__max_depth": 10,
+    "modelo__min_samples_leaf": 50
+  },
+  "grade": {
+    "modelo__max_depth": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      null
+    ],
+    "modelo__min_samples_leaf": [
+      1,
+      25,
+      50,
+      100,
+      200,
+      400
+    ],
+    "modelo__criterion": [
+      "gini",
+      "entropy"
+    ],
+    "modelo__class_weight": [
+      null,
+      "balanced"
+    ]
+  },
+  "n_folds": 5,
+  "metricas_cv": {
+    "sensibilidade": {
+      "media": 0.6777882375971972,
+      "desvio": 0.022031846722631282
+    },
+    "precisao": {
+      "media": 0.1898311353869989,
+      "desvio": 0.003817184469862202
+    },
+    "f1": {
+      "media": 0.29646291579819356,
+      "desvio": 0.0030949881299072645
+    },
+    "f2": {
+      "media": 0.44737052555057877,
+      "desvio": 0.005284861675875347
+    },
+    "auroc": {
+      "media": 0.7924388813627776,
+      "desvio": 0.00978233124525873
+    },
+    "auprc": {
+      "media": 0.2897756543653861,
+      "desvio": 0.012705321960849409
+    },
+    "acuracia": {
+      "media": 0.7688328483499948,
+      "desvio": 0.00940326135321287
+    }
+  },
+  "tempo_grid_search_segundos": 605.3,
+  "versao_scikit_learn": "1.9.1",
+  "data_execucao": "2026-11-29"
+}

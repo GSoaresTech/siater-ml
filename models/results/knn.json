@@ -1,0 +1,61 @@
+{
+  "modelo": "knn",
+  "issue": 16,
+  "metrica_otimizacao": "average_precision",
+  "melhores_parametros": {
+    "modelo__metric": "manhattan",
+    "modelo__n_neighbors": 801,
+    "modelo__weights": "uniform"
+  },
+  "grade": {
+    "modelo__n_neighbors": [
+      101,
+      201,
+      401,
+      801,
+      1601
+    ],
+    "modelo__weights": [
+      "uniform",
+      "distance"
+    ],
+    "modelo__metric": [
+      "euclidean",
+      "manhattan"
+    ]
+  },
+  "n_folds": 5,
+  "metricas_cv": {
+    "sensibilidade": {
+      "media": 0.0,
+      "desvio": 0.0
+    },
+    "precisao": {
+      "media": 0.0,
+      "desvio": 0.0
+    },
+    "f1": {
+      "media": 0.0,
+      "desvio": 0.0
+    },
+    "f2": {
+      "media": 0.0,
+      "desvio": 0.0
+    },
+    "auroc": {
+      "media": 0.7887908321722965,
+      "desvio": 0.008758718380297731
+    },
+    "auprc": {
+      "media": 0.26909953323241625,
+      "desvio": 0.019437545207345284
+    },
+    "acuracia": {
+      "media": 0.9281664184199508,
+      "desvio": 3.918400126707056e-05
+    }
+  },
+  "tempo_grid_search_segundos": 2100.3,
+  "versao_scikit_learn": "1.9.1",
+  "data_execucao": "2026-11-29"
+}
