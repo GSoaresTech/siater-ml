@@ -1,0 +1,16 @@
+{
+  "modelo": "random_forest",
+  "metrica_otimizacao": "average_precision",
+  "melhor_auprc_cv": 0.3221018233755881,
+  "desvio_padrao_auprc_cv": 0.014851487799236151,
+  "tempo_grid_search_segundos": 1048.9409306999996,
+  "combinacoes": 48,
+  "folds": 5,
+  "melhores_parametros": {
+    "class_weight": null,
+    "max_depth": null,
+    "max_features": "sqrt",
+    "min_samples_leaf": 5,
+    "n_estimators": 200
+  }
+}
