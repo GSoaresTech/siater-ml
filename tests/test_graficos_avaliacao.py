@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from src.graficos_avaliacao import (
-    curva_custo,
+    curva_f2_por_limiar,
     curvas_precisao_recall,
     curvas_roc,
     matriz_confusao,
@@ -24,13 +24,13 @@ class TestGraficosAvaliacao(unittest.TestCase):
             self.assertTrue(caminho.is_file())
         self.assertFalse(plt.fignum_exists(fig.number))
 
-    def test_curvas_roc_pr_e_custo(self):
+    def test_curvas_roc_pr_e_f2(self):
         y = [0, 1, 0, 1]
         probabilidades = {"modelo": [0.1, 0.8, 0.3, 0.7]}
         for figura in (
             curvas_roc(y, probabilidades),
             curvas_precisao_recall(y, probabilidades),
-            curva_custo([0.0, 0.5, 1.0], [30.0, 10.0, 40.0], 0.5),
+            curva_f2_por_limiar([0.1, 0.3, 0.5], [0.6, 0.8, 0.7], [1.0, 0.9, 0.5], [0.3, 0.5, 0.8], 0.3),
         ):
             self.assertIsInstance(figura, plt.Figure)
             plt.close(figura)

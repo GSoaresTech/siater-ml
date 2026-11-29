@@ -77,19 +77,44 @@ def curvas_precisao_recall(y, probabilidades_por_modelo: dict[str, np.ndarray], 
     return fig
 
 
-def curva_custo(limiares, custos, limiar_escolhido: float, ax=None):
-    """Desenha custo empírico por limiar."""
+CORES_SERIES = ("#257de0", "#f47230", "#00b894")
+COR_TEXTO_SECUNDARIO = "#666666"
+
+
+def curva_f2_por_limiar(limiares, f2, sensibilidade, precisao, limiar_escolhido: float,
+                        limite_x: float = 0.6, ax=None):
+    """Desenha F2, sensibilidade e precisão em função do limiar.
+
+    Mostra a troca que o limiar decide: baixar o limiar aumenta a
+    sensibilidade e reduz a precisão, e o F2 resume as duas com mais peso na
+    sensibilidade. Marca o limiar escolhido e o 0,5 padrão para comparação.
+    """
     if ax is None:
-        fig, ax = plt.subplots(figsize=(7, 5))
+        fig, ax = plt.subplots(figsize=(8, 5))
     else:
         fig = ax.figure
-    ax.plot(limiares, custos, color="#397a67")
-    ax.axvline(limiar_escolhido, linestyle="--", color="#b33a3a", label=f"Limiar={limiar_escolhido:.6f}")
-    ax.set_xlabel("Limiar")
-    ax.set_ylabel("Custo empírico (R$)")
-    ax.set_title("Custo por limiar nas previsões fora da dobra")
-    ax.legend()
+    limiares = np.asarray(limiares)
+    visiveis = limiares <= limite_x
+    series = (("F2", f2), ("Sensibilidade", sensibilidade), ("Precisão", precisao))
+    for (nome, valores), cor in zip(series, CORES_SERIES):
+        valores = np.asarray(valores)[visiveis]
+        ax.plot(limiares[visiveis], valores, color=cor, linewidth=2, label=nome)
+        ax.annotate(nome, (limiares[visiveis][-1], valores[-1]), xytext=(4, 0),
+                    textcoords="offset points", va="center", color="#191919", fontsize=9)
+    for valor, rotulo in ((limiar_escolhido, f"Limiar escolhido = {limiar_escolhido:.4f}"),
+                          (0.5, "Limiar padrão = 0,5")):
+        ax.axvline(valor, color=COR_TEXTO_SECUNDARIO, linestyle="--", linewidth=1)
+        ax.annotate(rotulo.replace(".", ","), (valor, 1.0), xytext=(4, -4), textcoords="offset points",
+                    va="top", color=COR_TEXTO_SECUNDARIO, fontsize=9)
+    ax.set_xlim(0, limite_x * 1.12)
+    ax.set_ylim(0, 1.02)
+    ax.set_xlabel("Limiar de decisão")
+    ax.set_ylabel("Valor da métrica")
+    ax.set_title("F2, sensibilidade e precisão por limiar (previsões fora do fold, treino)")
+    ax.legend(loc="center right", frameon=False)
     ax.grid(alpha=0.2)
+    for lado in ("top", "right"):
+        ax.spines[lado].set_visible(False)
     return fig
 
 
