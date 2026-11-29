@@ -1,6 +1,6 @@
 # ADR 0009: Avaliação final, limiar de decisão e exportação
 
-- **Status:** Proposta, aguardando confirmação da equipe
+- **Status:** Substituído por [ADR 0010](0010-final-model-and-decision-threshold.md)
 - **Data:** 2026-11-29
 - **Issue:** #19
 - **Responsáveis:** @GSoaresTech
