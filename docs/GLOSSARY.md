@@ -14,6 +14,12 @@ Quem introduzir um termo técnico novo deve incluí-lo aqui no mesmo PR (ver [CO
 
 **Exemplo:** como 67.319 dos 72.529 acidentes não tiveram vítimas fatais, um modelo que responde sempre "não fatal" acerta 92,82% dos casos e, ainda assim, não identifica nenhum acidente fatal.
 
+## Árvore de decisão
+
+*Decision tree.* Modelo que classifica por uma sequência de perguntas sobre as *features*, cada uma dividindo os registros em dois grupos, até chegar a uma folha; a probabilidade prevista é a proporção de positivos na folha. Cada divisão é a que mais reduz a impureza dos grupos, medida pela impureza de Gini ou pela entropia.
+
+**Exemplo:** na árvore de profundidade 3 do notebook 04b, a primeira pergunta é se o acidente foi uma colisão frontal: são 6,5% dos acidentes do treino, com 29,7% de fatais, contra 5,6% nos demais. Sem limite de profundidade e com folhas de um acidente, a árvore decora o treino: AUPRC de 1,0 na parte de treino e 0,11 na validação cruzada.
+
 ## AUPRC
 
 *Area Under the Precision-Recall Curve*, área sob a curva de precisão e sensibilidade. Resume a precisão do modelo em cada nível de sensibilidade, sem depender do limiar, e parte da proporção de positivos num modelo sem informação; no scikit-learn, `average_precision`.
@@ -141,6 +147,12 @@ Medida de dependência entre variáveis, expressa em nats no scikit-learn. No no
 *Interquartile Range* (IQR), ou intervalo interquartil: diferença entre o terceiro e o primeiro quartil, usada para sinalizar valores afastados. A regra comum marca abaixo de Q1 - 1,5 x IQR ou acima de Q3 + 1,5 x IQR.
 
 **Exemplo:** para `veiculos`, Q1=1 e Q3=2, então IQR=1 e valores acima de 3,5 são candidatos estatísticos; isso não prova que sejam erros.
+
+## KNN
+
+*K-Nearest Neighbors*, k vizinhos mais próximos. Modelo que não aprende parâmetros: guarda o treino e, para cada registro novo, procura os k registros mais parecidos por uma distância nas *features* padronizadas, como a euclidiana ou a manhattan, e prevê a proporção de positivos entre eles. Todo o custo está na previsão.
+
+**Exemplo:** no notebook 04b, o melhor KNN usa 801 vizinhos. Com 7,18% de fatais, são em média cerca de 58 vizinhos fatais, e quase nenhum acidente passa da probabilidade 0,5. Cada *fold* exige cerca de 539 milhões de distâncias (11.605 × 46.418), e o Grid Search levou 35 minutos, contra menos de 1 minuto da Regressão Logística.
 
 ## Limiar de decisão
 
