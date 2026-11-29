@@ -42,7 +42,7 @@ Modelo de referência, muito simples, que serve de piso de comparação. Qualque
 
 *Bootstrap*, ou reamostragem com reposição: estima a incerteza de uma métrica recalculando-a em muitas amostras do mesmo tamanho, sorteadas com reposição da própria amostra. Os percentis 2,5% e 97,5% dos valores obtidos formam um intervalo de confiança de 95%.
 
-**Exemplo:** no notebook 05b, os 558 acidentes de PE do teste são reamostrados 2.000 vezes, sempre com 59 fatais e 499 não fatais, e a AUROC de 0,7695 fica entre 0,7098 e 0,8246 em 95% das reamostragens. Para a sensibilidade ele não serve: como nenhum dos 59 fatais ficou abaixo do limiar, toda reamostragem dá 100%.
+**Exemplo:** no notebook 05b, os 558 acidentes de PE do teste são reamostrados 2.000 vezes, sempre com 59 fatais e 499 não fatais, e a AUROC de 0,7695 fica entre 0,7098 e 0,8246 em 95% das reamostragens. Para proporções como a sensibilidade, o notebook usa o intervalo de Wilson, que tem fórmula fechada e não depende de sorteio.
 
 ## Cardinalidade
 
@@ -152,7 +152,7 @@ Medida de dependência entre variáveis, expressa em nats no scikit-learn. No no
 
 *Confidence interval.* Faixa de valores compatíveis com os dados para uma métrica, construída para conter o valor verdadeiro em 95% das amostras possíveis, no nível de 95%. Quanto menor a amostra, mais largo o intervalo; para proporções em amostras pequenas ou perto de 0% e 100%, usa-se o intervalo de Wilson.
 
-**Exemplo:** o modelo final detectou os 59 fatais de PE do teste, uma sensibilidade de 100%, mas o intervalo de Wilson de 95% vai de 93,9% a 100%; no teste nacional, com 1.042 fatais, vai de 98,75% a 99,74%. Uma diferença entre PE e o resto do país só se distingue do acaso quando o intervalo da diferença não contém zero (notebook 05b).
+**Exemplo:** o modelo final pegou 32 dos 59 fatais de PE do teste, uma sensibilidade de 54,2%, e o intervalo de Wilson de 95% vai de 41,7% a 66,3%; no teste nacional, com 1.042 fatais, vai de 61,8% a 67,6%. A diferença entre PE e o resto do país, de −11,2 pontos, tem intervalo de −24,1 a +1,3 pontos: como contém o zero, não se distingue do acaso (notebook 05b).
 
 ## Intervalo interquartil
 
@@ -170,11 +170,17 @@ Medida de dependência entre variáveis, expressa em nats no scikit-learn. No no
 
 *Threshold*. Probabilidade a partir da qual o modelo classifica um acidente como positivo (fatal). O padrão é 0,5, mas pode ser ajustado ao custo de cada tipo de erro.
 
-**Exemplo:** como só 7,18% dos acidentes são fatais (cerca de 1 fatal para cada 13 não fatais), um limiar de 0,5 deixa passar muitos casos graves. Baixá-lo aumenta a sensibilidade, mas gera mais falsos positivos, isto é, mais envios desnecessários de ambulância avançada. O limiar deve ser escolhido só com dados de treino: na #19, é o que maximiza o F2 nas previsões fora do *fold* ([ADR 0008](adr/0008-optimization-metric.md)).
+**Exemplo:** como só 7,18% dos acidentes são fatais (cerca de 1 fatal para cada 13 não fatais), um limiar de 0,5 deixa passar muitos casos graves. Baixá-lo aumenta a sensibilidade, mas gera mais falsos positivos, isto é, mais envios desnecessários de ambulância avançada. O limiar deve ser escolhido só com dados de treino: na #19, é o que maximiza o F2 nas previsões fora do *fold* ([ADR 0008](adr/0008-optimization-metric.md)), 0,0883, que no teste pega 64,8% dos fatais e sinaliza 20,9% dos acidentes ([ADR 0010](adr/0010-final-model-and-decision-threshold.md)).
 
 ## Mann–Whitney U
 
 Teste que compara distribuições de dois grupos independentes usando postos. No notebook 02b, compara, por exemplo, a distribuição de `veiculos` entre acidentes fatais e não fatais no treino.
+
+## Matriz de confusão
+
+*Confusion matrix*. Tabela 2 × 2 que cruza a classe real com a prevista: verdadeiros negativos (VN), falsos positivos (FP), falsos negativos (FN) e verdadeiros positivos (VP). Sensibilidade, especificidade, precisão e acurácia saem dela, e ela muda com o limiar de decisão.
+
+**Exemplo:** no teste nacional, com o limiar de 0,0883, o modelo final tem VN = 11.102, FP = 2.362, FN = 367 e VP = 675: pega 64,8% dos 1.042 fatais e envia cerca de 3,5 ambulâncias avançadas sem necessidade para cada fatal identificado. No limiar 0,5, identificaria só 82 fatais (notebook 05a).
 
 ## One-hot encoding
 
@@ -210,7 +216,7 @@ Sequência de etapas encadeadas num único objeto, da transformação dos dados 
 
 *Prevalence.* Proporção de casos positivos numa população ou amostra; no projeto, a fração de acidentes com vítima fatal. Muda a precisão e a AUPRC de um mesmo modelo, enquanto a sensibilidade e a especificidade, calculadas dentro de cada classe, não dependem diretamente dela.
 
-**Exemplo:** a prevalência é de 7,18% no teste nacional e de 10,57% nos acidentes de PE do teste. Só por essa diferença, mantidas a sensibilidade e a especificidade nacionais, a precisão do modelo final subiria de 8,03% para 11,77% (notebook 05b), sem que o modelo tivesse melhorado.
+**Exemplo:** a prevalência é de 7,18% no teste nacional e de 10,57% nos acidentes de PE do teste. Só por essa diferença, mantidas a sensibilidade e a especificidade nacionais, a precisão do modelo final subiria de 22,2% para 30,4%, sem que o modelo tivesse melhorado. A observada em PE é 21,8%, porque lá o modelo separa pior as classes e o efeito da prevalência é anulado (notebook 05b).
 
 ## Previsão fora do fold
 
