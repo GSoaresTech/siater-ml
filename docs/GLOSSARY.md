@@ -204,6 +204,12 @@ Sequência de etapas encadeadas num único objeto, da transformação dos dados 
 
 Teste de associação entre variáveis categóricas por comparação de frequências observadas e esperadas. No notebook 02b, cruza `tipo_pista` com `alvo_fatal` no treino; frequências esperadas pequenas podem comprometer a aproximação.
 
+## Reamostragem
+
+*Resampling.* Mudança da proporção das classes no treino, criando exemplos da classe rara (*oversampling*, como o *SMOTE*) ou descartando parte da majoritária (*undersampling*). Aprende com os dados, então só é aplicada no treino de cada *fold*, dentro do *pipeline*; a validação e o teste mantêm a proporção real.
+
+**Exemplo:** no treino do primeiro *fold* (46.418 acidentes, 3.334 fatais), o SMOTE eleva os fatais a 43.084 e o `RandomUnderSampler` reduz os não fatais a 3.334, enquanto o *fold* de validação continua com 834 fatais em 11.605 acidentes (7,19%). Na #18, nenhuma das duas superou o modelo sem balanceamento na AUPRC ([ADR 0009](adr/0009-class-balancing-strategy.md)).
+
 ## Regressão logística
 
 *Logistic regression.* Modelo linear de classificação: multiplica cada *feature* por um coeficiente, soma os resultados e transforma a soma numa probabilidade entre 0 e 1 pela função logística. É rápido e interpretável, porque cada coeficiente diz quanto a coluna aumenta ou reduz a chance do positivo.
@@ -222,11 +228,23 @@ Teste de associação entre variáveis categóricas por comparação de frequên
 
 **Exemplo:** o *baseline* tem sensibilidade zero, porque não identifica nenhum dos 5.210 fatais, e responder sempre "fatal" dá 100%. Por isso a sensibilidade nunca é usada sozinha para escolher um modelo.
 
+## SMOTE
+
+*Synthetic Minority Over-sampling Technique*, técnica de criação de exemplos sintéticos da classe rara. Para cada exemplo novo, sorteia um positivo, escolhe um de seus k vizinhos positivos mais próximos (5, por padrão) e cria um ponto num lugar sorteado do segmento entre os dois. O *SMOTENC* é a variante para colunas categóricas: em vez de interpolá-las, usa a categoria mais frequente entre os vizinhos.
+
+**Exemplo:** no notebook 04d, o SMOTE roda depois do *one-hot encoding* e cria 39.750 fatais sintéticos no treino do primeiro *fold*. 99,8% deles têm alguma coluna 0/1 com valor fracionário, como um acidente com 0,496 em `tracado_reta` e 0,504 em `tracado_curva`, um traçado que não existe ([ADR 0009](adr/0009-class-balancing-strategy.md)).
+
 ## Transformação logarítmica
 
 Aplicação de um logaritmo para comprimir valores grandes e reduzir a assimetria de uma distribuição, sem mudar a ordem dos valores. `log1p` calcula log(1 + x) e aceita zero.
 
 **Exemplo:** no treino, `pessoas` tem mediana 2 e máximo 76, com assimetria de 11,8. Depois de `log1p`, a assimetria cai para 1,0, e o acidente com 76 pessoas continua sendo o maior, sem dominar a padronização.
+
+## Undersampling
+
+Subamostragem: descarte, ao acaso, de parte dos exemplos da classe majoritária até a proporção desejada entre as classes. É rápido, mas o modelo deixa de ver a maior parte dos dados.
+
+**Exemplo:** o `RandomUnderSampler`, na proporção padrão de um para um, mantém 3.334 dos 43.084 não fatais do treino de um *fold* e descarta 92,3% deles; o modelo treina com 6.668 acidentes em vez de 46.418. Na #18, teve a menor AUPRC entre as quatro estratégias, 0,3027, contra 0,3168 sem balanceamento ([ADR 0009](adr/0009-class-balancing-strategy.md)).
 
 ## Validação cruzada
 
