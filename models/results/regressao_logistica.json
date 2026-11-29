@@ -1,0 +1,60 @@
+{
+  "modelo": "regressao_logistica",
+  "issue": 15,
+  "metrica_otimizacao": "average_precision",
+  "melhores_parametros": {
+    "modelo__C": 0.1,
+    "modelo__class_weight": null
+  },
+  "grade": {
+    "modelo__C": [
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0,
+      3.0,
+      10.0
+    ],
+    "modelo__class_weight": [
+      null,
+      "balanced"
+    ]
+  },
+  "n_folds": 5,
+  "metricas_cv": {
+    "sensibilidade": {
+      "media": 0.08541114287441595,
+      "desvio": 0.0061591681672143956
+    },
+    "precisao": {
+      "media": 0.5192095676172597,
+      "desvio": 0.02870949610366855
+    },
+    "f1": {
+      "media": 0.14658090642081012,
+      "desvio": 0.009352732941878938
+    },
+    "f2": {
+      "media": 0.1025222503745838,
+      "desvio": 0.007141074869332547
+    },
+    "auroc": {
+      "media": 0.8192840970531184,
+      "desvio": 0.005205530755300488
+    },
+    "auprc": {
+      "media": 0.3167592686211294,
+      "desvio": 0.009923420058814813
+    },
+    "acuracia": {
+      "media": 0.9285972805585916,
+      "desvio": 0.000655334576311346
+    }
+  },
+  "tempo_grid_search_segundos": 48.3,
+  "versao_scikit_learn": "1.9.1",
+  "data_execucao": "2026-11-29"
+}

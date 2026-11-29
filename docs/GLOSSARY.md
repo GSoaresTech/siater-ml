@@ -192,6 +192,18 @@ Sequência de etapas encadeadas num único objeto, da transformação dos dados 
 
 Teste de associação entre variáveis categóricas por comparação de frequências observadas e esperadas. No notebook 02b, cruza `tipo_pista` com `alvo_fatal` no treino; frequências esperadas pequenas podem comprometer a aproximação.
 
+## Regressão logística
+
+*Logistic regression.* Modelo linear de classificação: multiplica cada *feature* por um coeficiente, soma os resultados e transforma a soma numa probabilidade entre 0 e 1 pela função logística. É rápido e interpretável, porque cada coeficiente diz quanto a coluna aumenta ou reduz a chance do positivo.
+
+**Exemplo:** sobre as 784 colunas do pré-processador, a Regressão Logística tem AUPRC de 0,3168 na validação cruzada do treino, contra 0,0718 do *baseline* (notebook 04a). É a referência que o KNN (#16) e o *Random Forest* (#17) precisam superar.
+
+## Regularização
+
+*Regularization.* Penalidade sobre o tamanho dos coeficientes, somada ao erro que o treino minimiza, para o modelo não se ajustar ao ruído do treino (sobreajuste). Na `LogisticRegression` do scikit-learn, o hiperparâmetro `C` é o inverso da força da regularização: quanto menor o `C`, menores os coeficientes.
+
+**Exemplo:** uma `uop` com 70 acidentes no treino tem cerca de 5 fatais esperados, e dois ou três fatais a mais por acaso lhe dariam um coeficiente alto sem regularização. No *Grid Search* da #15, `C` variou de 0,001 a 10 em escala logarítmica, e o melhor foi 0,1, mais regularizado que o padrão `C = 1`.
+
 ## Sensibilidade
 
 *Recall*, ou taxa de verdadeiros positivos. Proporção dos positivos reais que o modelo identifica, VP / (VP + FN), com FN os falsos negativos.

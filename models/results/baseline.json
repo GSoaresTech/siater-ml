@@ -1,0 +1,41 @@
+{
+  "modelo": "baseline",
+  "issue": 15,
+  "metrica_otimizacao": "average_precision",
+  "melhores_parametros": {},
+  "grade": {},
+  "n_folds": 5,
+  "metricas_cv": {
+    "sensibilidade": {
+      "media": 0.0,
+      "desvio": 0.0
+    },
+    "precisao": {
+      "media": 0.0,
+      "desvio": 0.0
+    },
+    "f1": {
+      "media": 0.0,
+      "desvio": 0.0
+    },
+    "f2": {
+      "media": 0.0,
+      "desvio": 0.0
+    },
+    "auroc": {
+      "media": 0.5,
+      "desvio": 0.0
+    },
+    "auprc": {
+      "media": 0.07183358158004913,
+      "desvio": 3.918400126702297e-05
+    },
+    "acuracia": {
+      "media": 0.9281664184199508,
+      "desvio": 3.918400126707056e-05
+    }
+  },
+  "tempo_grid_search_segundos": null,
+  "versao_scikit_learn": "1.9.1",
+  "data_execucao": "2026-11-29"
+}
