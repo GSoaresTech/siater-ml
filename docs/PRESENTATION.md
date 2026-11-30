@@ -59,39 +59,51 @@ Os pontos abaixo são lembretes em frases curtas, não um texto para ler. Cada p
 
 **Fontes:** [`DOCUMENTATION.md`](DOCUMENTATION.md), seções 2.3 a 2.5; [ADR 0004](adr/0004-column-leakage-and-availability.md), [ADR 0005](adr/0005-statistical-feature-selection.md), [ADR 0006](adr/0006-preprocessing-strategies.md), [ADR 0007](adr/0007-hour-as-temporal-feature.md), [ADR 0008](adr/0008-optimization-metric.md) e [ADR 0009](adr/0009-class-balancing-strategy.md).
 
+### Ideia central das partes 3 a 5
+
+O sistema monta uma lista dos acidentes, do mais grave ao menos grave, e traça uma linha de corte: acima da linha, sugere a ambulância avançada. As partes 3 a 5 usam essa imagem em linguagem simples; o termo técnico aparece entre parênteses para quem for responder às perguntas. Ao citar um número, dizer o valor da tela e, em seguida, a tradução ("64,78%, ou seja, cerca de 2 em cada 3").
+
+O modelo não acerta sempre: ordena os acidentes pelo risco melhor que o acaso, e a linha de corte troca alarmes falsos por mais graves encontrados.
+
 ### Parte 3. Análise gráfica — @GSoaresTech, 45 s
 
 **Na tela:** página Análise gráfica, com o recorte "Brasil" e a variável "Tipo de acidente"; depois, trocar o recorte para "Pernambuco".
 
-- A página mostra as 14 variáveis selecionadas, calculadas só no treino: 58.023 acidentes no Brasil e 2.455 em Pernambuco, não os 3.013 da base inteira.
-- A linha tracejada é a taxa de fatais do recorte; as barras acima dela são os tipos de acidente com mais fatais que a média.
-- Em Pernambuco, a mesma variável tem outra taxa de referência.
-- São associações, não causas.
+- Os dados antes do modelo: cada barra é um tipo de acidente, e a altura diz quantos, em cada 100, tiveram morte.
+- A linha tracejada é a média: cerca de 7 em cada 100 no Brasil (7,18%).
+- Colisão frontal e atropelamento de pedestre são as barras mais altas, cerca de 4 vezes a média. Ler o valor na tela.
+- Em Pernambuco, a média sobe para cerca de 10 em cada 100 (9,90%).
+- Cuidado: o gráfico mostra o que aparece junto, não prova o que causa a morte.
+- Se perguntarem pelos números: a página usa só o treino, com 58.023 acidentes no Brasil e 2.455 em Pernambuco, não os 3.013 da base inteira.
 
-**Fontes:** [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 2.2, e [`estudo_caso_pe.json`](../models/results/estudo_caso_pe.json), amostra "PE no treino".
+**Fontes:** página Análise gráfica; [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 2.2; notebook `02c_graficos_categoricas.ipynb`, em que o atropelamento de pedestre tem 4,11 vezes a taxa geral na base completa; e [`estudo_caso_pe.json`](../models/results/estudo_caso_pe.json), amostra "PE no treino".
 
-### Parte 4. Modelos e limiar — @GSoaresTech, 1 min 30 s
+### Parte 4. O modelo e a linha de corte — @GSoaresTech, 1 min 30 s
 
-**Na tela:** página Resultados, em "O modelo final no teste", "Comparação entre os modelos" e na matriz de confusão do modelo final.
+**Na tela:** topo da página Resultados, em "O modelo final no teste". A comparação entre os modelos e a matriz de confusão ficam para as perguntas.
 
-- AUPRC na validação cruzada: *Random Forest* 0,3221, Regressão Logística 0,3168 e *baseline* 0,0718.
-- A diferença de 0,0053 é menor que a variação entre *folds*: fica a Regressão Logística, mais simples de explicar.
-- Limiar 0,0883: o de maior F2 nas previsões fora do *fold* do treino, sem olhar o teste. Com 0,5, o modelo pegaria só 7,87% dos fatais do teste.
-- Teste nacional: 14.506 acidentes e 1.042 fatais. O modelo identificou 675 e deixou passar 367.
-- Sensibilidade de 64,78%, especificidade de 82,46% e precisão de 22,23%.
-- O preço: 2.362 falsos positivos, cerca de 3,5 ambulâncias avançadas sem necessidade para cada fatal identificado.
+- O que o modelo olha: o que aconteceu (tipo de acidente, pessoas e veículos), onde (UF, rodovia, km, município, latitude e unidade da PRF), quando (hora e fase do dia) e como é a via (tipo de pista, traçado e uso do solo).
+- Como aprende: nos 58.023 acidentes do treino, quais combinações dessas características aparecem mais nos acidentes com morte. Para um acidente novo, calcula uma chance e o coloca na lista.
+- Prova final (conjunto de teste): 1 em cada 5 acidentes ficou guardado, e nenhum modelo o viu no treino.
+- Quatro modelos testados. A Regressão Logística empatou na prática com o melhor (AUPRC de 0,3168 contra 0,3221) e é a mais fácil de explicar ao médico.
+- Linha de corte (limiar de decisão): 0,0883, cerca de 9% de chance. Parece baixo, mas morte é rara: 7 em cada 100 acidentes. Com 50%, o sistema quase nunca alertaria e pegaria só 7,87% dos fatais.
+- "Fatais identificados" (sensibilidade), 64,78%: cerca de 2 em cada 3 acidentes com morte recebem o alerta, ou 675 de 1.042.
+- "Indicações corretas" (precisão), 22,23%: de cada 100 alertas, cerca de 22 eram mesmo graves.
+- O preço, no texto abaixo dos quadros: cerca de 3,5 ambulâncias avançadas sem necessidade para cada fatal encontrado (2.362 falsos positivos), e cerca de 1 em cada 3 fatais passa sem alerta (367 falsos negativos).
+- Baixar a linha acharia mais graves, com mais alarmes falsos; a linha escolhida equilibra os dois lados.
+- Se faltar tempo, cortar a frase sobre a linha em 50%.
 
-**Fontes:** [ADR 0010](adr/0010-final-model-and-decision-threshold.md) e [`avaliacao_final.json`](../models/results/avaliacao_final.json).
+**Fontes:** [ADR 0010](adr/0010-final-model-and-decision-threshold.md), que lista as colunas usadas pelo modelo; [ADR 0007](adr/0007-hour-as-temporal-feature.md); [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 2.3; e [`avaliacao_final.json`](../models/results/avaliacao_final.json).
 
 ### Parte 5. Pernambuco, limites e encerramento — @GSoaresTech, 45 s
 
-**Na tela:** página Resultados, em "Estudo de caso: Pernambuco" e depois em "Limites dos resultados".
+**Na tela:** página Resultados, em "Estudo de caso: Pernambuco", com o aviso "Amostra pequena", e depois em "Limites dos resultados".
 
-- Mesmo modelo e mesmo limiar, sem reajuste, nos 558 acidentes de PE do teste, com 59 fatais. Não são os 3.013 da base inteira.
-- O modelo identificou 32 dos 59: sensibilidade de 54,24%, com intervalo de confiança de 95% de 41,7% a 66,3%.
-- A diferença para o resto do país não se distingue do acaso, porque a amostra é pequena.
-- Limites: campos estimáveis no chamado, um ano de dados, uma única divisão e probabilidade não conferida contra a frequência real.
-- Fecho: o sistema apoia a triagem, e a decisão é do médico regulador. Abrir para perguntas.
+- Pernambuco: o mesmo modelo, sem nenhum ajuste, nos 558 acidentes do estado que estavam na prova final. Desses, 59 tiveram morte. Não são os 3.013 acidentes de PE da base inteira.
+- O sistema alertou 32 dos 59: pouco mais da metade (sensibilidade de 54,24%).
+- São poucos casos: o valor real provavelmente fica entre 41,7% e 66,3% (intervalo de confiança de 95%), e a diferença para o resto do país pode ser acaso.
+- Limites: no chamado, quem liga só estima quantas pessoas e veículos há; é um ano de dados e uma única divisão; e a chance serve para ordenar o risco, não é uma probabilidade exata.
+- Fecho: o SIATER-ML não decide. Ele organiza a informação, e quem escolhe a ambulância é o médico regulador. Abrir para perguntas.
 
 **Fontes:** [`estudo_caso_pe.json`](../models/results/estudo_caso_pe.json), [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 3.4, e o verbete "Intervalo de confiança" do [glossário](GLOSSARY.md).
 
