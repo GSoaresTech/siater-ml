@@ -48,7 +48,7 @@ def formatar_inteiro(valor: int) -> str:
 
 def exibir_figura(caminho: Path, legenda: str) -> None:
     if caminho.is_file():
-        st.image(str(caminho), caption=legenda, use_container_width=True)
+        st.image(str(caminho), caption=legenda, width="stretch")
     else:
         st.info(f"Figura ainda não disponível: {caminho.name}")
 
@@ -71,7 +71,7 @@ def exibir_validacao_cruzada(avaliacao: dict) -> None:
             {"AUPRC média": "{:.4f}", "Desvio-padrão": "{:.4f}"}
         ),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
     st.caption(
         f"Métrica: {cv['metrica']}; {cv['n_folds']} folds estratificados. "
@@ -162,7 +162,7 @@ def exibir_estudo_pernambuco(estudo: dict) -> None:
     )
     amostras = pd.DataFrame.from_dict(estudo["amostras"], orient="index")
     amostras.index.name = "Amostra"
-    st.dataframe(amostras, use_container_width=True)
+    st.dataframe(amostras, width="stretch")
 
     recortes = {
         "Pernambuco (teste)": estudo["metricas"]["pernambuco"],
@@ -180,7 +180,7 @@ def exibir_estudo_pernambuco(estudo: dict) -> None:
             {nome: "{:.2%}" for nome in ROTULOS_METRICAS.values() if nome != "Casos sinalizados"}
         ),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
     st.caption(
         f"Limiar: {estudo['modelo']['limiar']:.4f}. A amostra pernambucana é menor; "
