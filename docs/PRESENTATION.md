@@ -2,11 +2,11 @@
 
 **Data prevista:** 30/11/2026
 
-**Apresentadores sorteados:** Gabriel Soares e Júlio Alves
+**Apresentadores:** Gabriel Soares, Júlio Alves, Iran Clenes, João Vitor Luna e Heitor Emanuel
 
 **Duração planejada:** 6 minutos, incluindo 30 segundos reservados para perguntas.
 
-A divisão abaixo é uma proposta para o intervalo de 5 a 7 minutos informado. Confirmar com o professor se as perguntas integram esse limite. A Issue #29 menciona a presença e a participação de toda a equipe; confirmar como os demais integrantes devem participar.
+A divisão abaixo é uma proposta para o intervalo de 5 a 7 minutos informado. Todos os cinco integrantes têm uma parte de fala. Confirmar com o professor se as perguntas integram esse limite.
 
 **Interface:** [siater-ml.streamlit.app](https://siater-ml.streamlit.app/). Abrir antes da apresentação e conferir as quatro páginas. Após inatividade, o aplicativo pode precisar ser despertado; manter as figuras salvas como alternativa.
 
@@ -16,12 +16,12 @@ A divisão abaixo é uma proposta para o intervalo de 5 a 7 minutos informado. C
 |---|---:|---|---|
 | 00:00–01:00 | 1 min | Abertura e página 1: contexto, objetivo, base e alvo | Gabriel |
 | 01:00–02:15 | 1 min 15 s | Página 2: metodologia e prevenção de vazamento | Júlio |
-| 02:15–03:15 | 1 min | Página 3: análise gráfica | Gabriel |
-| 03:15–04:45 | 1 min 30 s | Página 4: comparação de modelos e limiar | Júlio |
-| 04:45–05:30 | 45 s | Pernambuco, limites e encerramento | Gabriel |
-| 05:30–06:00 | 30 s | Perguntas, se incluídas no limite | Ambos |
+| 02:15–03:15 | 1 min | Página 3: análise gráfica | Iran |
+| 03:15–04:30 | 1 min 15 s | Página 4: comparação de modelos e limiar | João Vitor |
+| 04:30–05:30 | 1 min | Pernambuco, limites e encerramento | Heitor |
+| 05:30–06:00 | 30 s | Perguntas, se incluídas no limite | Toda a equipe |
 
-Cada apresentador tem **2 min 45 s de exposição**. Se a banca tiver tempo próprio para perguntas, usar os 30 segundos restantes como margem para a navegação, sem ultrapassar os 7 minutos de exposição.
+São **5 min 30 s de exposição** e 30 segundos previstos para perguntas. Se a banca tiver tempo próprio para perguntas, usar os 30 segundos restantes como margem para a navegação, sem ultrapassar os 7 minutos de exposição. Todos devem estar preparados para responder aos questionamentos.
 
 ## Guia de fala
 
@@ -41,7 +41,7 @@ Cada apresentador tem **2 min 45 s de exposição**. Se a banca tiver tempo pró
 
 **Na interface:** abrir Metodologia e mostrar brevemente o fluxograma. Detalhes de balanceamento e limitações ficam para as perguntas.
 
-### 3. Análise gráfica — Gabriel | 1 minuto
+### 3. Análise gráfica — Iran | 1 minuto
 
 > Na análise gráfica, podemos escolher uma variável e comparar Brasil e Pernambuco. Por exemplo, ao observar a quantidade de pessoas envolvidas, comparamos a distribuição entre acidentes fatais e não fatais.
 >
@@ -49,7 +49,7 @@ Cada apresentador tem **2 min 45 s de exposição**. Se a banca tiver tempo pró
 
 **Na interface:** abrir Análise gráfica, selecionar uma variável e alternar o recorte se houver tempo. Se a navegação estiver lenta, explicar o gráfico que já estiver na tela.
 
-### 4. Resultados dos modelos — Júlio | 1 minuto e 30 segundos
+### 4. Resultados dos modelos — João Vitor | 1 minuto e 15 segundos
 
 > Comparamos modelos como Regressão Logística, Árvore de Decisão, KNN e Floresta Aleatória. Na validação cruzada, a Floresta teve AUPRC média de 0,3221 e a Regressão Logística de 0,3168. Como os resultados ficaram próximos, a regra do projeto privilegiou o modelo mais simples: a Regressão Logística.
 >
@@ -57,7 +57,7 @@ Cada apresentador tem **2 min 45 s de exposição**. Se a banca tiver tempo pró
 
 **Na interface:** abrir Resultados e mostrar a comparação e a matriz de confusão. Uma versão anterior já havia exposto o teste com outro limiar; a escolha corrigida não utilizou esse resultado.
 
-### 5. Pernambuco e encerramento — Gabriel | 45 segundos
+### 5. Pernambuco e encerramento — Heitor | 1 minuto
 
 > Pernambuco é definido pela UF registrada na ocorrência. Na base completa são 3.013 acidentes; para avaliar o modelo, usamos somente os 558 que ficaram no teste. Desses, 59 foram fatais e o modelo identificou 32, com sensibilidade de 54,24%.
 >
@@ -105,13 +105,12 @@ Não. O projeto estima uma probabilidade para apoiar a triagem. A decisão final
 
 ## Atualizações obrigatórias antes da apresentação
 
-- [ ] Gabriel e Júlio devem confirmar a divisão e ensaiar a duração.
-- [ ] Confirmar com o professor se a apresentação por duas pessoas atende à exigência de participação de toda a equipe indicada na Issue #29.
+- [ ] Os cinco integrantes devem confirmar a divisão e ensaiar suas falas.
 - [ ] Conferir no notebook de seleção estatística os critérios e resultados que serão apresentados.
 - [ ] Conferir o link publicado e a navegação das quatro páginas antes de apresentar; se necessário, usar as figuras salvas do notebook 02d.
 - [x] Página Resultados integrada pela PR #60.
 - [x] Documentação de Resultados e Referências integrada pela PR #59. Não usar valores monetários removidos do README nem atribuí-los à escolha do limiar.
-- [ ] Realizar um ensaio completo e cronometrado; registrar data, participantes, duração e ajustes. Confirmar se a Issue exige a presença dos cinco integrantes.
+- [ ] Realizar um ensaio completo e cronometrado com os cinco integrantes; registrar data, participantes, duração e ajustes.
 - [ ] Conferir as figuras e os números diretamente nos notebooks/artefatos antes da apresentação.
 
 ## Registro do ensaio
