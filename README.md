@@ -1,5 +1,7 @@
 # Sistema Inteligente de Apoio à Triagem de Emergências Rodoviárias
 
+**Interface pública:** [siater-ml.streamlit.app](https://siater-ml.streamlit.app/). Abre no navegador, sem login nem instalação. Se ficar um tempo sem acesso, a plataforma coloca o app em pausa; nesse caso, clique em *Yes, get this app back up!* e aguarde o app reiniciar.
+
 ## 1. Problema e Contexto
 O atendimento a acidentes em rodovias federais exige decisões rápidas sobre qual tipo de ambulância enviar ao local da ocorrência. Na base de dados abertos da Polícia Rodoviária Federal de 2025 (`datatran2025.csv`), há 72.529 acidentes: 56.181 classificados como com vítimas feridas (77,46%), 11.138 como sem vítimas (15,36%) e 5.209 como com vítimas fatais (7,18%). Um registro não tem classificação, mas informa uma morte; por isso, o alvo definido por `mortos > 0` identifica 5.210 acidentes fatais (7,18%). No estado de Pernambuco, ocorreram 3.013 sinistros no mesmo período, com uma proporção de acidentes fatais de 10,02%, valor superior à média nacional.
 
