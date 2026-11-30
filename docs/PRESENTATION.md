@@ -7,24 +7,24 @@ Todo número citado vem dos ADRs, de [`DOCUMENTATION.md`](DOCUMENTATION.md) ou d
 ## 1. Formato
 
 - **Duração:** 6 minutos, com 5 min 30 s de exposição e 30 s de margem para a navegação. O limite é 7 minutos.
-- **Condução:** @julioalves01967302 e @GSoaresTech, sorteados pela equipe, fazem toda a exposição, com uma única troca, no meio. Enquanto um fala, o outro navega a interface.
-- **Perguntas:** cada pergunta da seção 3 tem um integrante que responde primeiro, e os demais completam. As perguntas são a parte de fala de @HeitorEmanuel, @IranClenes e @JoaoVitorLuna, que respondem primeiro à maioria delas.
+- **Condução:** @JoaoVitorLuna e @GSoaresTech fazem toda a exposição, com uma única troca, no meio. Enquanto um fala, o outro navega a interface.
+- **Perguntas:** cada pergunta da seção 3 tem um integrante que responde primeiro, e os demais completam. As perguntas são a parte de fala de @HeitorEmanuel, @IranClenes e @julioalves01967302, que respondem primeiro à maioria delas.
 - **Pergunta fora da lista:** responde quem souber. Se a resposta depender de um número que não está aqui, dizer em que ADR ou notebook ele está, sem estimar.
 
 | Integrante | Parte da fala |
 |---|---|
-| @julioalves01967302 | Exposição das páginas 1 e 2 (2 min 30 s); perguntas 3.13 e 3.14 |
+| @JoaoVitorLuna | Exposição das páginas 1 e 2 (2 min 30 s); perguntas 3.13 e 3.14 |
 | @GSoaresTech | Exposição das páginas 3 e 4 e encerramento (3 min); perguntas 3.1 a 3.3 |
 | @HeitorEmanuel | Perguntas 3.5, 3.6, 3.10 e 3.11 |
 | @IranClenes | Perguntas 3.4, 3.9 e 3.15 |
-| @JoaoVitorLuna | Perguntas 3.7, 3.8, 3.12 e 3.16 |
+| @julioalves01967302 | Perguntas 3.7, 3.8, 3.12 e 3.16 |
 
 ## 2. Roteiro
 
 | Parte | Tempo | Responsável | Página e o que aparece na tela |
 |---|---|---|---|
-| 1. Problema, base e alvo | 00:00–01:00 (1 min) | @julioalves01967302 | Contexto: aviso "O sistema apoia, não decide" e bloco "Em números" |
-| 2. Metodologia | 01:00–02:30 (1 min 30 s) | @julioalves01967302 | Metodologia: fluxograma e, se sobrar tempo, uma etapa aberta |
+| 1. Problema, base e alvo | 00:00–01:00 (1 min) | @JoaoVitorLuna | Contexto: aviso "O sistema apoia, não decide" e bloco "Em números" |
+| 2. Metodologia | 01:00–02:30 (1 min 30 s) | @JoaoVitorLuna | Metodologia: fluxograma e, se sobrar tempo, uma etapa aberta |
 | 3. Análise gráfica | 02:30–03:15 (45 s) | @GSoaresTech | Análise gráfica: "Tipo de acidente" no Brasil e em Pernambuco |
 | 4. Modelos e limiar | 03:15–04:45 (1 min 30 s) | @GSoaresTech | Resultados: "O modelo final no teste", comparação e matriz de confusão |
 | 5. Pernambuco, limites e encerramento | 04:45–05:30 (45 s) | @GSoaresTech | Resultados: "Estudo de caso: Pernambuco" e "Limites dos resultados" |
@@ -32,7 +32,7 @@ Todo número citado vem dos ADRs, de [`DOCUMENTATION.md`](DOCUMENTATION.md) ou d
 
 Os pontos abaixo são lembretes em frases curtas, não um texto para ler. Cada parte indica a fonte dos números.
 
-### Parte 1. Problema, base e alvo — @julioalves01967302, 1 min
+### Parte 1. Problema, base e alvo — @JoaoVitorLuna, 1 min
 
 **Na tela:** página Contexto. Apontar o aviso "O sistema apoia, não decide" e os quatro números de "Em números".
 
@@ -45,7 +45,7 @@ Os pontos abaixo são lembretes em frases curtas, não um texto para ler. Cada p
 
 **Fontes:** [ADR 0002](adr/0002-target-variable.md), [ADR 0003](adr/0003-pernambuco-scope.md) e [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 1.
 
-### Parte 2. Metodologia — @julioalves01967302, 1 min 30 s
+### Parte 2. Metodologia — @JoaoVitorLuna, 1 min 30 s
 
 **Na tela:** página Metodologia, no fluxograma. Abrir uma etapa só se sobrar tempo, de preferência "7. Avaliação".
 
@@ -137,13 +137,13 @@ Não. Imputação, codificação e padronização são ajustadas no treino de ca
 
 ### 3.7. Como o limiar de decisão foi escolhido?
 
-**Responde:** @JoaoVitorLuna. **Base:** [ADR 0008](adr/0008-optimization-metric.md) e [ADR 0010](adr/0010-final-model-and-decision-threshold.md).
+**Responde:** @julioalves01967302. **Base:** [ADR 0008](adr/0008-optimization-metric.md) e [ADR 0010](adr/0010-final-model-and-decision-threshold.md).
 
 É o limiar de maior F2 nas previsões fora do *fold* do treino, 0,0883 (0,08834048), por um critério fixado no ADR 0008 antes de qualquer contato com o teste. O F2 dá mais peso à sensibilidade sem ignorar a precisão e equivale ao limiar de menor custo quando o falso negativo custa 10 vezes o falso positivo. Com 0,5, o modelo pegaria só 8,54% dos fatais do treino. No teste, o limiar 0,0883 pega 64,78% dos fatais e sinaliza 20,94% dos acidentes.
 
 ### 3.8. O teste foi usado para escolher alguma coisa?
 
-**Responde:** @JoaoVitorLuna. **Base:** [ADR 0010](adr/0010-final-model-and-decision-threshold.md) e [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 2.6.
+**Responde:** @julioalves01967302. **Base:** [ADR 0010](adr/0010-final-model-and-decision-threshold.md) e [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 2.6.
 
 A seleção de variáveis, os hiperparâmetros, o modelo e o limiar saíram do treino. Há duas ressalvas registradas: o agrupamento dos valores raros de `tracado_via` foi identificado na base completa, e uma primeira versão abriu o teste com o limiar 0,0115, escolhido com custos não conferidos e depois substituído. A correção não usou aqueles números e seguiu o critério do ADR 0008 nas previsões fora do *fold* do treino. Por isso registramos que o teste não é totalmente inédito para a equipe.
 
@@ -167,19 +167,19 @@ Pernambuco tem 243 fatais no treino, contra 4.168 no treino nacional, pouco para
 
 ### 3.12. Os campos que o modelo usa existem mesmo no momento do chamado?
 
-**Responde:** @JoaoVitorLuna. **Base:** [ADR 0004](adr/0004-column-leakage-and-availability.md) e o verbete "Defasagem entre treino e uso" do [glossário](GLOSSARY.md).
+**Responde:** @julioalves01967302. **Base:** [ADR 0004](adr/0004-column-leakage-and-availability.md) e o verbete "Defasagem entre treino e uso" do [glossário](GLOSSARY.md).
 
 Metade das 20 candidatas é só estimável: `pessoas`, `veiculos`, `tipo_acidente`, `km` e a localização vêm de quem liga, com erro. O modelo aprende com o valor apurado pela PRF e, no uso, receberia a estimativa; é a defasagem entre treino e uso, e por isso as métricas do teste tendem a ser otimistas. Como 80,92% dos acidentes têm até 2 veículos, o erro costuma ser pequeno, mas cresce num engavetamento.
 
 ### 3.13. Quanto custam os erros, e os custos entraram na escolha do limiar?
 
-**Responde:** @julioalves01967302. **Base:** [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 4; [ADR 0008](adr/0008-optimization-metric.md) e [ADR 0010](adr/0010-final-model-and-decision-threshold.md).
+**Responde:** @JoaoVitorLuna. **Base:** [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 4; [ADR 0008](adr/0008-optimization-metric.md) e [ADR 0010](adr/0010-final-model-and-decision-threshold.md).
 
 Não como valores exatos. Os valores por saída de ambulância e o de R$ 120 mil citados no README original não foram confirmados nas fontes e foram removidos; o Ipea estima, para rodovias federais e em valores de dezembro de 2014, R$ 96.747,79 por acidente com vítimas e R$ 664.821,46 por acidente com fatalidade, custos sociais que não equivalem ao custo evitável por um despacho. O ADR 0008 usa só a ordem de grandeza: o falso negativo custa mais, mas o falso positivo não é gratuito. O F2 equivale a uma razão de 10 entre os dois erros; com custos conferidos, o limiar pode ser recalculado sem tocar no teste.
 
 ### 3.14. O sistema decide qual ambulância enviar?
 
-**Responde:** @julioalves01967302. **Base:** página Contexto e [`DOCUMENTATION.md`](DOCUMENTATION.md), seções 1 e 4.
+**Responde:** @JoaoVitorLuna. **Base:** página Contexto e [`DOCUMENTATION.md`](DOCUMENTATION.md), seções 1 e 4.
 
 Não. O modelo estima uma probabilidade, e a decisão é do médico regulador, como diz o aviso da interface, que cita a Lei nº 12.842/2013 e a Resolução CFM nº 2.110/2014; a regulação médica e os dois tipos de suporte estão na Portaria GM/MS nº 2.048/2002. O desfecho estudado é a morte registrada pela PRF, que não equivale a uma indicação clínica validada, e o sistema não passou por validação clínica ou operacional.
 
@@ -191,7 +191,7 @@ Não dá para afirmar. Sem balanceamento, a probabilidade média fora do *fold* 
 
 ### 3.16. Os gráficos mostram que uma característica causa mortes?
 
-**Responde:** @JoaoVitorLuna. **Base:** página Análise gráfica e [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 3.1.
+**Responde:** @julioalves01967302. **Base:** página Análise gráfica e [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 3.1.
 
 Não. Eles comparam a taxa de fatais entre categorias ou distribuições nos registros do treino, sem controlar outras variáveis. Descrevem associações, e a própria página avisa isso.
 
