@@ -4,18 +4,18 @@
 O atendimento a acidentes em rodovias federais exige decisões rápidas sobre qual tipo de ambulância enviar ao local da ocorrência. Na base de dados abertos da Polícia Rodoviária Federal de 2025 (`datatran2025.csv`), há 72.529 acidentes: 56.181 classificados como com vítimas feridas (77,46%), 11.138 como sem vítimas (15,36%) e 5.209 como com vítimas fatais (7,18%). Um registro não tem classificação, mas informa uma morte; por isso, o alvo definido por `mortos > 0` identifica 5.210 acidentes fatais (7,18%). No estado de Pernambuco, ocorreram 3.013 sinistros no mesmo período, com uma proporção de acidentes fatais de 10,02%, valor superior à média nacional.
 
 Quando ocorre um chamado de socorro, a central de regulação precisa escolher entre dois recursos principais definidos pela Portaria nº 2.048/2002 do Ministério da Saúde:
-* **Unidade de Suporte Básico:** ambulância tripulada por um condutor socorrista e um técnico de enfermagem, destinada ao transporte de feridos sem risco imediato de morte.
+* **Unidade de Suporte Básico:** ambulância tripulada por um condutor socorrista e um técnico de enfermagem, para atendimento pré-hospitalar quando não se prevê necessidade de intervenção médica no local ou durante o transporte.
 * **Unidade de Suporte Avançado:** ambulância de terapia intensiva (UTI móvel) tripulada obrigatoriamente por um médico, um enfermeiro e um condutor socorrista, equipada para estabilizar pacientes com risco iminente de morte.
 
-A disponibilidade de Unidades de Suporte Avançado é escassa. A Portaria nº 1.010/2012 do Ministério da Saúde estabelece a proporção de uma ambulância avançada para cada 400.000 a 450.000 habitantes, contra uma ambulância básica para cada 100.000 a 150.000 habitantes. Em polos regionais como Caruaru, no Agreste de Pernambuco, uma única saída de ambulância avançada na rodovia BR-232 ou BR-104 mantém o veículo ocupado por até três horas entre deslocamento, resgate, entrega hospitalar e higienização.
+A disponibilidade de equipes e veículos influencia a resposta aos chamados. A [Portaria GM/MS nº 1.010/2012](https://bvsms.saude.gov.br/bvs/saudelegis/gm/2012/prt1010_21_05_2012_comp.html) estabelece diretrizes para o SAMU 192 e sua central de regulação, posteriormente consolidadas nas normas do SUS. A necessidade concreta de recursos depende da rede e da avaliação local.
 
-## 2. Justificativa Financeira e Legal
-Erros na alocação do tipo de ambulância geram dois impactos críticos para a gestão pública e para as concessionárias privadas de rodovias:
+## 2. Justificativa Operacional e Legal
+Erros na indicação de apoio avançado podem ter consequências distintas:
 
-1. **Envio desnecessário de ambulância avançada (Falso Positivo):** segundo os parâmetros de custeio do Ministério da Saúde (Portarias nº 1.010/2012 e nº 288/2018), manter uma ambulância avançada em operação durante 24 horas custa entre R$ 100.000 e R$ 150.000 por mês, quase o triplo do custo de uma ambulância básica (R$ 38.000 a R$ 55.000 mensais). Cada acionamento indevido gera um desperdício operacional direto estimado entre R$ 650 e R$ 1.150 por saída e deixa a região descoberta para emergências reais.
-2. **Não envio de ambulância avançada em acidente grave (Falso Negativo):** a ausência de suporte médico avançado reduz drasticamente a probabilidade de sobrevivência na primeira hora após o trauma. Segundo o levantamento do Instituto de Pesquisa Econômica Aplicada (IPEA) em conjunto com a Polícia Rodoviária Federal, o custo econômico e social médio de um acidente com vítima ferida é de aproximadamente R$ 120.000, mas ultrapassa R$ 660.000 quando ocorre um óbito (somando gastos hospitalares, perda de capacidade produtiva e custos previdenciários). Em rodovias concedidas à iniciativa privada, o atraso no envio do socorro adequado também resulta em multas contratuais aplicadas pela Agência Nacional de Transportes Terrestres (Resolução nº 6.000/2022).
+1. **Falso positivo:** o modelo sinaliza como fatal um acidente que não foi registrado com morte. Um atendimento avançado desnecessário pode ocupar recursos disponíveis para outros chamados.
+2. **Falso negativo:** o modelo deixa de sinalizar um acidente que foi registrado com morte, podendo não alertar para um caso que exige atenção. A classe predita não determina, por si só, a necessidade clínica de suporte avançado.
 
-**Enquadramento Legal:** conforme a Lei Federal nº 12.842/2013 (Lei do Ato Médico) e a Resolução nº 2.110/2014 do Conselho Federal de Medicina, a decisão final sobre o despacho de ambulâncias é um ato exclusivo do médico regulador. Por esse motivo, este sistema atua como uma ferramenta de apoio à decisão clínica e operacional, calculando em segundos a probabilidade de letalidade do sinistro a partir dos dados iniciais do chamado.
+**Enquadramento:** a [Portaria nº 2.048/2002](https://bvsms.saude.gov.br/bvs/saudelegis/gm/2002/prt2048_05_11_2002.html) descreve a regulação médica e a escolha de recursos de atendimento; a Lei nº 12.842/2013 disciplina o exercício da medicina, e a Resolução CFM nº 2.110/2014 aborda o atendimento pré-hospitalar. O sistema é proposto como apoio, e não substitui a avaliação e a decisão do médico regulador. A estimativa de fatalidade não foi validada como decisão clínica.
 
 ## 3. Objetivo do Projeto
 Desenvolver um projeto aplicado de classificação supervisionada utilizando a base de dados pública da Polícia Rodoviária Federal para prever a probabilidade de ocorrência de vítimas fatais em acidentes rodoviários, disponibilizando a metodologia, a análise exploratória e a avaliação dos modelos de Inteligência Artificial numa interface interativa aberta ao público.
@@ -97,8 +97,6 @@ Fluxo de Issues, branches, commits, PRs, nomenclatura e registro de decisões es
 O vocabulário técnico do projeto está no [glossário](docs/GLOSSARY.md).
 
 ## 8. Fontes e Referências Principais
-* **Polícia Rodoviária Federal:** Portal de Dados Abertos, Base de Acidentes 2025 (`datatran2025.csv`).
-* **Ministério da Saúde:** Portaria GM/MS nº 2.048/2002 e Portaria GM/MS nº 1.010/2012 (Consolidada na Portaria GM/MS nº 3/2017 e Portaria GM/MS nº 288/2018).
-* **Legislação Médica:** Lei Federal nº 12.842/2013 e Resolução do Conselho Federal de Medicina nº 2.110/2014.
-* **Instituto de Pesquisa Econômica Aplicada (IPEA):** Relatório de Custos dos Acidentes de Trânsito nas Rodovias Federais.
-* **Agência Nacional de Transportes Terrestres (ANTT):** Resolução nº 6.000/2022.
+A relação das fontes e o resultado da conferência de cada uma estão em [Referências e conferência das fontes](docs/DOCUMENTATION.md#4-referências-e-conferência-das-fontes). Os valores anteriores sobre custos por acionamento, tempo de resposta em Caruaru e custo mensal das ambulâncias foram removidos por não terem sido confirmados nas fontes citadas.
+
+O [relatório do Ipea de 2015](https://repositorio.ipea.gov.br/bitstream/11058/7456/1/RP_Estimativa_2015.pdf), tabela 3, estima custos médios por acidente nas rodovias federais em valores de dezembro de 2014: R$ 96.747,79 para a categoria “com vítimas” e R$ 664.821,46 para “com fatalidade”. Esses custos sociais históricos não são custo evitável de atendimento nem foram usados para escolher o limiar do modelo.
