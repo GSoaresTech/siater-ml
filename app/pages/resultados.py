@@ -1,8 +1,8 @@
-"""Parte 4 da interface: resultados dos modelos no teste (#19).
+"""Parte 4 da interface: resultados dos modelos no teste (#19) e no estudo de caso de PE (#20).
 
-Todos os números vêm de ``models/results/avaliacao_final.json`` (notebook 05a);
-a importância das variáveis é a figura do notebook 04c (#17). A página não
-recalcula nada.
+Todos os números vêm de ``models/results/avaliacao_final.json`` (notebook 05a) e
+de ``models/results/estudo_caso_pe.json`` (notebook 05b); a importância das
+variáveis é a figura do notebook 04c (#17). A página não recalcula nada.
 """
 
 import json
@@ -14,6 +14,7 @@ import streamlit as st
 from src.config import PASTA_FIGURAS, PASTA_RESULTADOS
 
 CAMINHO_AVALIACAO = PASTA_RESULTADOS / "avaliacao_final.json"
+CAMINHO_ESTUDO_PE = PASTA_RESULTADOS / "estudo_caso_pe.json"
 CAMINHO_IMPORTANCIAS = PASTA_FIGURAS / "04c_random_forest_importancias.png"
 # Versão do formato dos dois JSON que a página sabe ler.
 VERSAO_ESQUEMA = 2
@@ -81,6 +82,10 @@ METRICAS = {
         "Proporção dos acidentes com indicação de suporte avançado.",
     ),
 }
+METRICAS_PE = {
+    "prevalencia": ("Proporção de fatais", "percentual", "Acidentes com vítima fatal no recorte."),
+    **METRICAS,
+}
 # Rótulos dos eixos do Altair com vírgula decimal.
 EXPRESSAO_DECIMAL = "replace(format(datum.value, '.1f'), '.', ',')"
 ORDEM_CLASSES = ["Não fatal", "Fatal"]
@@ -125,12 +130,18 @@ def formatar_limiar(valor):
 
 
 def formatar_metrica(chave, valor):
-    """Formata a métrica como percentual ou como nota de 0 a 1, conforme METRICAS."""
-    if METRICAS[chave][1] == "percentual":
+    """Formata a métrica como percentual ou como nota de 0 a 1, conforme METRICAS_PE."""
+    if METRICAS_PE[chave][1] == "percentual":
         return formatar_percentual(valor)
     return formatar_decimal(valor)
 
 
+def formatar_diferenca(chave, valor):
+    """Formata uma diferença com sinal; nas métricas em percentual, em pontos percentuais."""
+    sinal = "+" if valor > 0 else "−" if valor < 0 else ""
+    if METRICAS_PE[chave][1] == "percentual":
+        return f"{sinal}{formatar_decimal(abs(valor) * 100, 2)} p.p."
+    return f"{sinal}{formatar_decimal(abs(valor))}"
 
 
 def formatar_lista(itens):
@@ -152,12 +163,12 @@ def calcular_proporcao(parte, total):
 
 
 def normalizar_matriz(matriz):
-    """Lê a matriz com as chaves da #19 (vn, fp, fn, vp)."""
+    """Lê a matriz com as chaves da #19 (vn, vp) ou da #20 (tn, tp)."""
     return {
-        "vn": matriz["vn"],
+        "vn": matriz["vn"] if "vn" in matriz else matriz["tn"],
         "fp": matriz["fp"],
         "fn": matriz["fn"],
-        "vp": matriz["vp"],
+        "vp": matriz["vp"] if "vp" in matriz else matriz["tp"],
     }
 
 
@@ -409,8 +420,117 @@ def desenhar_curva(pontos, coluna, metrica, eixos, referencia, metricas_modelos,
     return alt.layer(*camadas).properties(height=380)
 
 
+def montar_tabela_pe(estudo):
+    """Monta a tabela de PE contra o teste nacional, com os intervalos de confiança do 05b."""
+    intervalos = estudo["intervalos_confianca"]["metricas"]
+    linhas = []
+    for chave, (rotulo, _, _) in METRICAS_PE.items():
+        if chave not in intervalos:
+            continue
+        ic = intervalos[chave]
+        linhas.append({
+            "Métrica": rotulo,
+            "Pernambuco": f"{formatar_metrica(chave, ic['pe'])} "
+            f"({formatar_metrica(chave, ic['pe_inferior'])} a "
+            f"{formatar_metrica(chave, ic['pe_superior'])})",
+            "Brasil (teste)": f"{formatar_metrica(chave, ic['nacional'])} "
+            f"({formatar_metrica(chave, ic['nacional_inferior'])} a "
+            f"{formatar_metrica(chave, ic['nacional_superior'])})",
+            "Diferença PE − resto do país": f"{formatar_diferenca(chave, ic['diferenca_pe_sem_pe'])} "
+            f"({formatar_diferenca(chave, ic['diferenca_inferior'])} a "
+            f"{formatar_diferenca(chave, ic['diferenca_superior'])})",
+            "Diferença além do acaso?": "Sim" if ic["distingue_do_acaso"] else "Não",
+        })
+    return pd.DataFrame(linhas)
 
 
+def exibir_estudo_pe(estudo):
+    """Seção do estudo de caso de Pernambuco, com o aviso sobre o tamanho da amostra."""
+    matrizes = {nome: normalizar_matriz(matriz) for nome, matriz in estudo["matriz_confusao"].items()}
+    matriz_pe = matrizes["pernambuco"]
+    acidentes_pe = sum(matriz_pe.values())
+    fatais_pe = matriz_pe["fn"] + matriz_pe["vp"]
+    acidentes_sem_pe = sum(matrizes["teste_sem_pe"].values())
+    base_pe = estudo["amostras"]["PE na base"]
+    base_nacional = estudo["amostras"]["Base nacional"]
+    metricas = estudo["metricas"]
+    intervalos = estudo["intervalos_confianca"]
+    razoes = [ic["razao_larguras"] for ic in intervalos["metricas"].values()]
+
+    st.markdown(
+        f"Pernambuco é o estudo de caso do projeto (ADR 0003). Na base, são "
+        f"{formatar_inteiro(base_pe['acidentes'])} acidentes em rodovias federais do estado, "
+        f"com {formatar_decimal(base_pe['taxa_fatais_pct'], 2)}% de fatais, contra "
+        f"{formatar_decimal(base_nacional['taxa_fatais_pct'], 2)}% no Brasil. O modelo aprendeu "
+        f"com o país inteiro; aqui, o mesmo modelo e o mesmo limiar "
+        f"({formatar_limiar(estudo['modelo']['limiar'])}) são avaliados só nos acidentes de PE "
+        f"que ficaram no teste."
+    )
+    st.warning(
+        f"O teste tem só {formatar_inteiro(acidentes_pe)} acidentes de PE, "
+        f"{formatar_inteiro(fatais_pe)} deles fatais. Cada fatal a mais ou a menos muda a "
+        f"sensibilidade em {formatar_decimal(100 / fatais_pe, 1)} pontos percentuais, e os "
+        f"intervalos de confiança de PE são de {formatar_decimal(min(razoes), 1)} a "
+        f"{formatar_decimal(max(razoes), 1)} vezes mais largos que os nacionais. Compare as "
+        f"faixas entre parênteses, não só os valores.",
+        title="Amostra pequena",
+        icon=":material/warning:",
+    )
+
+    coluna_acidentes, coluna_fatais, coluna_proporcao = st.columns(3)
+    coluna_acidentes.metric("Acidentes de PE no teste", formatar_inteiro(acidentes_pe), border=True)
+    coluna_fatais.metric("Fatais", formatar_inteiro(fatais_pe), border=True)
+    coluna_proporcao.metric(
+        "Proporção de fatais",
+        formatar_percentual(metricas["pernambuco"]["prevalencia"]),
+        help=f"No teste nacional: {formatar_percentual(metricas['nacional']['prevalencia'])}.",
+        border=True,
+    )
+
+    st.dataframe(
+        montar_tabela_pe(estudo),
+        hide_index=True,
+        width="stretch",
+        column_config={
+            "Métrica": st.column_config.TextColumn("Métrica", pinned=True),
+            "Diferença PE − resto do país": st.column_config.TextColumn(
+                "Diferença PE − resto do país",
+                help=f"PE contra os {formatar_inteiro(acidentes_sem_pe)} acidentes do teste de "
+                f"fora de PE, porque o teste nacional inclui os de PE.",
+            ),
+            "Diferença além do acaso?": st.column_config.TextColumn(
+                "Diferença além do acaso?",
+                help="Sim quando o intervalo da diferença não contém o zero.",
+            ),
+        },
+    )
+    st.caption(
+        f"Entre parênteses, o intervalo de confiança de "
+        f"{formatar_percentual(intervalos['nivel'], 0)}: a faixa em que o valor provavelmente "
+        f"está. Proporções pelo intervalo de Wilson e diferenças pelo método de Newcombe; "
+        f"AUROC, AUPRC e F1 por *bootstrap*, com "
+        f"{formatar_inteiro(intervalos['n_reamostragens'])} reamostragens. Fonte: "
+        f"`models/results/estudo_caso_pe.json`, gerado pelo notebook 05b (#20)."
+    )
+
+    st.markdown(
+        f"**A AUPRC parte da proporção de fatais**, que é maior em PE. Em PE, ela é "
+        f"{formatar_decimal(metricas['pernambuco']['auprc_sobre_prevalencia'], 2)} vezes a "
+        f"proporção de fatais do estado; no Brasil, "
+        f"{formatar_decimal(metricas['nacional']['auprc_sobre_prevalencia'], 2)} vezes.\n\n"
+        f"**A precisão também depende dessa proporção.** Só por ela, mantidas a sensibilidade e "
+        f"a especificidade nacionais, a precisão em PE seria de "
+        f"{formatar_percentual(estudo['precisao_pe_com_sensibilidade_especificidade_nacionais'])}. "
+        f"A observada foi {formatar_percentual(metricas['pernambuco']['precisao'])}."
+    )
+
+    coluna_pe, coluna_nacional = st.columns(2)
+    coluna_pe.altair_chart(
+        desenhar_matriz(matriz_pe, "Pernambuco (teste)"), width="stretch"
+    )
+    coluna_nacional.altair_chart(
+        desenhar_matriz(matrizes["nacional"], "Brasil (teste)"), width="stretch"
+    )
 
 
 # O layout largo dá espaço à tabela de nove métricas e às curvas lado a lado;
@@ -648,6 +768,18 @@ coluna_leitura.markdown(
     "acidente. E essa medida tende a favorecer as colunas numéricas, que têm muitos valores "
     "possíveis."
 )
+
+st.header("Estudo de caso: Pernambuco")
+estudo = carregar_resultado(CAMINHO_ESTUDO_PE)
+if estudo is None:
+    st.info(
+        "Os resultados de Pernambuco não estão disponíveis: o arquivo "
+        "`models/results/estudo_caso_pe.json` não foi encontrado ou não está no formato "
+        "esperado. Ele é gerado pelo notebook 05b (#20).",
+        icon=":material/hourglass_empty:",
+    )
+else:
+    exibir_estudo_pe(estudo)
 
 st.header("Limites dos resultados")
 st.markdown(
