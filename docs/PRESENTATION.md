@@ -4,7 +4,7 @@
 **Duração planejada:** 30 minutos
 **Status:** roteiro atualizado com os resultados disponíveis em 29/11/2026. A distribuição de falas e os tempos abaixo seguem como proposta; confirmar com todos antes do ensaio.
 
-> A navegação das quatro páginas está na `main`; a página de resultados está implementada na PR #52 e aguarda revisão/integração. O limiar usa F2 nas previsões fora de fold, não os custos estimados do README. A divisão de falas ainda é proposta e o ensaio real da equipe continua pendente.
+> A página de resultados foi integrada pela PR #60 e a Issue #25 está fechada. Na última verificação, porém, a página Análise gráfica falhou ao abrir pela navegação (`ModuleNotFoundError` em `app.analise_dados`). Se isso persistir, use as figuras salvas do notebook 02d. O roteiro de falas ainda aguarda confirmação da equipe e ensaio real.
 
 Notas de fala e números de consulta para Iran: [docs/FALAS_IRAN.md](FALAS_IRAN.md).
 
@@ -56,7 +56,7 @@ O roteiro percorre as quatro páginas previstas para a interface. Os cinco integ
 **Responsável proposto:** Iran Clenes Jacinto Lucena (`IranClenes`)
 **Tempo:** 6 minutos.
 
-- Mostrar os gráficos da página 3 da interface.
+- Mostrar os gráficos da página 3 da interface, se abrir sem erro; se não, usar as figuras salvas do notebook `02d_graficos_numericas_temporais.ipynb`.
 - Comparar os atributos numéricos e as taxas descritivas por hora, dia da semana e mês. Na base completa, a análise temporal encontrou taxas de 13,70% às 03h e 3,80% às 07h; 8,87% no domingo e 6,36% na quarta-feira; 8,27% em maio e 6,49% em janeiro. São associações descritivas, não previsões causais.
 - Explicar que a linha de referência é a taxa geral de 7,18% e que as tabelas mostram também o total de registros por período.
 - Apresentar a dispersão das coordenadas como localização de ocorrências, não como risco ajustado pelo tráfego.
@@ -134,7 +134,8 @@ Não. O projeto estima uma probabilidade para apoiar a triagem. A decisão final
 
 - [ ] Confirmar com a equipe a distribuição das falas, os nomes e os tempos.
 - [ ] Conferir no notebook de seleção estatística os critérios e resultados que serão apresentados.
-- [ ] Conferir se a página de resultados da PR #52 foi integrada à navegação e está funcionando no dia da apresentação.
+- [ ] Conferir se a página Análise gráfica abre pela navegação; se não, usar as figuras salvas do notebook 02d.
+- [x] Página Resultados integrada pela PR #60.
 - [ ] Conferir a documentação dos custos na Issue #27 e apresentá-los como estimativas, sem dizer que definiram o limiar atual.
 - [ ] Ensaiar a apresentação com todos os cinco integrantes, medir o tempo e registrar ajustes.
 - [ ] Conferir as figuras e os números diretamente nos notebooks/artefatos antes da apresentação.

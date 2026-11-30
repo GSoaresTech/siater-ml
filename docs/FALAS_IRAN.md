@@ -9,7 +9,7 @@ Material de apoio para apresentação. As falas estão escritas em linguagem sim
 | #4 | Descrição das cinco colunas numéricas, histogramas e boxplots, candidatos IQR, checagem das coordenadas e proposta de tratamento | PR #35 integrada |
 | #6 | Conversão de datas e horas, contagens por período, consistência dos campos e ideias de recursos temporais | PR #34 integrada |
 | #11 | Gráficos das variáveis numéricas e temporais comparados com o desfecho | PR #41 integrada |
-| #25 | Página da interface com comparação dos modelos, matrizes e gráficos de avaliação e estudo de Pernambuco | PR #52 pronta para revisão |
+| #25 | Página de resultados da interface e estudo de Pernambuco | Issue fechada; versão final integrada pela PR #60, que substituiu a PR #52 |
 | #29 | Roteiro da apresentação e estas notas pessoais de fala | PR #42 ainda aguarda confirmação das falas e ensaio da equipe |
 
 ## Fala principal — análise dos dados (aprox. 6 minutos)
@@ -48,11 +48,13 @@ Material de apoio para apresentação. As falas estão escritas em linguagem sim
 
 ## Bloco opcional — página de resultados dos modelos (aprox. 2 minutos)
 
-Use este trecho se a equipe combinar que você também vai apresentar a página que preparou para a Issue #25. A proposta atual de divisão deixa a página de resultados para outro integrante, então confirme antes de alterar a ordem das falas.
+Use este trecho se a equipe combinar que você também vai apresentar a página de resultados da Issue #25. A proposta atual deixa essa página para outro integrante, então confirme antes de alterar a ordem das falas. A versão final foi integrada pela equipe na PR #60.
 
-“Também contribuí para a página de resultados da interface. Ela reúne a comparação dos modelos na validação cruzada, as matrizes de confusão, as curvas de avaliação e o estudo de Pernambuco. Os valores vêm dos arquivos de resultados do projeto, para que a página apresente os resultados registrados e não números digitados manualmente no código.
+“Também contribuí para a página de resultados da interface, integrada na PR #60. Ela reúne a comparação dos modelos no conjunto de teste, as matrizes de confusão, as curvas de avaliação, a importância das variáveis e o estudo de Pernambuco. Os números vêm dos arquivos de resultados do projeto, para que a página apresente os resultados registrados em vez de valores digitados manualmente no código.
 
-“A validação cruzada compara os cinco modelos e o baseline pela AUPRC, uma métrica útil quando a classe fatal é menos frequente. A Regressão Logística foi escolhida como modelo final pela regra registrada no projeto: entre os modelos próximos do melhor resultado, escolhe-se o mais simples. O limiar atual é 0,08834 e foi escolhido pelo F2 nas previsões fora de fold do treino. O conjunto de teste não foi usado para escolher esse limiar.
+“A tabela compara o baseline e os quatro modelos no conjunto de teste. A Regressão Logística aparece no limiar escolhido, 0,08834; os demais aparecem no limiar padrão, 0,5. Por isso, medidas como sensibilidade e precisão devem ser lidas sabendo que os limiares diferem. A AUPRC e a AUROC avaliam a ordenação dos casos e não dependem de um único limiar.
+
+“A Regressão Logística foi escolhida como modelo final pela regra registrada no projeto: entre os modelos próximos do melhor resultado, escolhe-se o mais simples. O limiar 0,08834 foi escolhido pelo F2 nas previsões fora de fold do treino. O conjunto de teste não foi usado para escolher esse limiar.
 
 “No teste nacional, que tem 14.506 acidentes e 1.042 fatais, o modelo alcançou AUPRC de 0,3119. Com o limiar escolhido, identificou 64,78% dos casos fatais; a precisão foi 22,23%, e 20,94% dos acidentes foram sinalizados. Isso mostra que ainda há falsos positivos e falsos negativos. A página também mostra o recorte de Pernambuco, com 558 casos no teste, incluindo 59 fatais. Esses resultados ajudam a avaliar o modelo; não significam que ele esteja pronto para uso operacional.”
 
@@ -77,6 +79,7 @@ Use este trecho se a equipe combinar que você também vai apresentar a página 
 
 ## Cuidados durante a apresentação
 
+- A última verificação encontrou falha ao abrir a página **Análise gráfica** pela navegação: `ModuleNotFoundError: No module named 'app.analise_dados'; 'app' is not a package`. Se ainda ocorrer na apresentação, use os gráficos salvos em `docs/figures/02d_distribuicao_por_alvo_*.png` e `docs/figures/02d_taxa_fatais_por_*.png`, ou mostre o notebook `notebooks/02d_graficos_numericas_temporais.ipynb`. A página **Resultados** abriu sem exceções na verificação.
 - Os valores 13,70%, 3,80%, 8,87%, 6,36%, 8,27% e 6,49% vêm dos gráficos exploratórios da base completa. A página interativa da Issue #24 informa que seus gráficos são calculados com o treino; os valores podem diferir. Se estiver mostrando a página, leia os números exibidos nela.
 - “Taxa de fatalidade” aqui significa a proporção de acidentes registrados com `mortos > 0`; não é risco por quilômetro percorrido ou por volume de tráfego.
 - Outlier quer dizer valor extremo em relação à distribuição. Não quer dizer erro confirmado.
