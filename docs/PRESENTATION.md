@@ -194,3 +194,55 @@ Não dá para afirmar. Sem balanceamento, a probabilidade média fora do *fold* 
 **Responde:** @JoaoVitorLuna. **Base:** página Análise gráfica e [`DOCUMENTATION.md`](DOCUMENTATION.md), seção 3.1.
 
 Não. Eles comparam a taxa de fatais entre categorias ou distribuições nos registros do treino, sem controlar outras variáveis. Descrevem associações, e a própria página avisa isso.
+
+## 4. Plano de contingência
+
+Quem opera a contingência é o condutor que não está falando naquele momento.
+
+### Antes de começar
+
+- [ ] Dez minutos antes, abrir a [interface publicada](https://siater-ml.streamlit.app/) e passar pelas quatro páginas. Se o app estiver em pausa, clicar em *Yes, get this app back up!* e aguardar ([README](../README.md)).
+- [ ] Abrir a Análise gráfica com "Tipo de acidente" no Brasil e em Pernambuco: na primeira vez, a página carrega a base da PRF, e a apresentação não deve esperar por isso.
+- [ ] No computador da apresentação, deixar a interface rodando localmente em outra aba, com os comandos da seção 6 do [README](../README.md):
+
+  ```bash
+  python3 -m venv .venv
+  source .venv/bin/activate
+  pip install -r requirements.txt
+  streamlit run app/app.py   # http://localhost:8501
+  ```
+
+- [ ] Tirar capturas de tela das quatro páginas, nas telas indicadas no roteiro, e deixá-las numa pasta aberta no computador.
+- [ ] Deixar abertas as figuras de reserva abaixo e a [documentação](DOCUMENTATION.md) no GitHub, que mostra o fluxograma e as matrizes de confusão.
+- [ ] Deixar um cronômetro à vista de quem está falando.
+
+### Durante a apresentação
+
+| Situação | O que fazer |
+|---|---|
+| App em pausa ao abrir | Clicar em *Yes, get this app back up!* e, enquanto reinicia, falar a parte 1 com os números do roteiro. |
+| Link não abre em 1 minuto | Trocar para a aba local, `http://localhost:8501`. |
+| Uma página dá erro | Seguir com a captura de tela ou a figura de reserva daquela página. |
+| Sem internet e sem a versão local | Usar as capturas de tela e as figuras de `docs/figures/`, que estão no repositório clonado. |
+
+### Figuras de reserva
+
+| Página | Figura |
+|---|---|
+| Contexto | Sem figura; os números estão na parte 1 do roteiro. |
+| Metodologia | [`fluxograma.png`](figures/fluxograma.png) |
+| Análise gráfica | [`02c_taxa_fatais_tipo_acidente.png`](figures/02c_taxa_fatais_tipo_acidente.png) |
+| Resultados, modelo final | [`05a_matriz_confusao_regressao_logistica_limiar_escolhido.png`](figures/05a_matriz_confusao_regressao_logistica_limiar_escolhido.png), [`05a_curvas_precisao_recall.png`](figures/05a_curvas_precisao_recall.png) e [`05a_f2_por_limiar.png`](figures/05a_f2_por_limiar.png) |
+| Resultados, Pernambuco | [`05b_matriz_confusao_pe.png`](figures/05b_matriz_confusao_pe.png) |
+
+As figuras dos notebooks 02c e 02d foram geradas com a base completa, e a página de Análise gráfica usa só o treino; os números delas diferem dos da tela. Mostrar a figura sem ler números dela.
+
+## 5. Registro de ensaios
+
+Ensaiar com a interface publicada, cronometrando a exposição e as perguntas separadamente. Preencher uma linha depois de cada ensaio e levar os ajustes para o roteiro.
+
+**Status:** nenhum ensaio registrado até a abertura do PR deste roteiro.
+
+| Data | Presentes | Duração | Ajustes definidos |
+|---|---|---|---|
+| | | | |
