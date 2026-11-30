@@ -4,7 +4,7 @@
 **Duração planejada:** 30 minutos
 **Status:** roteiro atualizado com os resultados disponíveis em 29/11/2026. A distribuição de falas e os tempos abaixo seguem como proposta; confirmar com todos antes do ensaio.
 
-> Os resultados de modelagem e de Pernambuco abaixo já constam nos notebooks e artefatos versionados na `main`. A página de resultados da Issue #25 está em uma PR draft aguardando integração à navegação da Issue #22. Custos de erro continuam sendo estimativas não verificadas (Issue #27), e o roteiro ainda precisa de confirmação dos integrantes e de ensaio real.
+> A navegação das quatro páginas está na `main`; a página de resultados está implementada na PR #52 e aguarda revisão/integração. O limiar usa F2 nas previsões fora de fold, não os custos estimados do README. A divisão de falas ainda é proposta e o ensaio real da equipe continua pendente.
 
 ## Ordem das falas
 
@@ -42,9 +42,9 @@ O roteiro percorre as quatro páginas previstas para a interface. Os cinco integ
 **Responsável proposto:** Júlio Alves (`julioalves01967302`)
 **Tempo:** 6 minutos.
 
-- Percorrer o fluxograma quando a entrega da Issue #21 estiver disponível.
+- Percorrer o fluxograma da metodologia, disponível na interface.
 - Explicar a separação entre análise e seleção de variáveis, pré-processamento, treino, validação e avaliação final.
-- Explicar a divisão estratificada: 58.023 acidentes para treino e 14.506 para teste, com o teste reservado para a avaliação final. Os resultados da seleção estatística devem ser conferidos no notebook correspondente antes da fala.
+- Explicar a divisão estratificada: 58.023 acidentes para treino e 14.506 para teste, com o teste reservado para a avaliação final.
 - Explicar que colunas conhecidas somente após o acidente não podem ser preditoras. `mortos` define o alvo e não entra como entrada do modelo; `causa_acidente` foi excluída porque depende de apuração posterior ([ADR 0004](adr/0004-column-leakage-and-availability.md)).
 - A métrica de busca é AUPRC (`average_precision`), com validação cruzada estratificada em 5 folds. O modelo final usa o pipeline sem reamostragem; a comparação da Issue #18 indicou melhor resultado para essa estratégia.
 - Reforçar que o conjunto de teste fica reservado para a avaliação final.
@@ -54,7 +54,7 @@ O roteiro percorre as quatro páginas previstas para a interface. Os cinco integ
 **Responsável proposto:** Iran Clenes Jacinto Lucena (`IranClenes`)
 **Tempo:** 6 minutos.
 
-- Mostrar os gráficos da página 3 quando as Issues #22 e #24 estiverem integradas.
+- Mostrar os gráficos da página 3 da interface.
 - Comparar os atributos numéricos e as taxas descritivas por hora, dia da semana e mês. Na base completa, a análise temporal encontrou taxas de 13,70% às 03h e 3,80% às 07h; 8,87% no domingo e 6,36% na quarta-feira; 8,27% em maio e 6,49% em janeiro. São associações descritivas, não previsões causais.
 - Explicar que a linha de referência é a taxa geral de 7,18% e que as tabelas mostram também o total de registros por período.
 - Apresentar a dispersão das coordenadas como localização de ocorrências, não como risco ajustado pelo tráfego.
@@ -67,8 +67,8 @@ O roteiro percorre as quatro páginas previstas para a interface. Os cinco integ
 
 - Apresentar a AUPRC média da validação cruzada: baseline 0,0718; Regressão Logística 0,3168; Árvore de Decisão 0,2898; KNN 0,2691; Random Forest 0,3221. A regra de um desvio padrão e menor complexidade selecionou a Regressão Logística para o modelo final.
 - Explicar que a AUPRC é a métrica de busca e que a seleção foi feita em validação cruzada; não confundir isso com as métricas do teste.
-- No teste nacional, a AUPRC foi 0,3119 e AUROC 0,8225. Com o limiar operacional exploratório de 0,01155, a sensibilidade foi 99,42%, a especificidade 11,89%, a precisão 8,03% e 88,92% dos casos foram sinalizados (1.036 verdadeiros positivos, 11.863 falsos positivos, 6 falsos negativos e 1.601 verdadeiros negativos).
-- Explicar que o limiar usa custos estimados no README (R$ 1.150 para FP e R$ 120.000 para FN), ainda sem fonte conferida na Issue #27. Portanto, o resultado é exploratório, depende desses valores provisórios e não indica prontidão operacional. Mostrar as matrizes e curvas já geradas nos artefatos de avaliação.
+- No teste nacional, a AUPRC foi 0,3119 e AUROC 0,8225. O limiar 0,08834 maximiza o F2 nas previsões fora de fold do treino. Nesse limiar, a sensibilidade foi 64,78%, a especificidade 82,46%, a precisão 22,23% e 20,94% dos casos foram sinalizados (675 verdadeiros positivos, 2.362 falsos positivos, 367 falsos negativos e 11.102 verdadeiros negativos).
+- Explicar que o limiar foi escolhido no treino e que o teste não participou da escolha. Custos citados no README ainda aguardam verificação na Issue #27 e servem como contexto, não como critério usado para selecionar o limiar. Os resultados não indicam prontidão operacional. Mostrar as matrizes e curvas disponíveis na página.
 
 ### Página 4 — estudo de caso de Pernambuco
 
@@ -77,8 +77,8 @@ O roteiro percorre as quatro páginas previstas para a interface. Os cinco integ
 
 - Aplicar o recorte `uf == "PE"`, conforme a proposta do [ADR 0003](adr/0003-pernambuco-scope.md).
 - A base completa tem 3.013 ocorrências em PE e 302 com vítimas fatais (10,02%); esses números descrevem o conjunto estadual, não o subconjunto de teste.
-- No teste estadual, PE tem 558 acidentes, dos quais 59 fatais (10,57%). Com o mesmo limiar 0,01155, foram identificados os 59 fatais (sensibilidade 100%), mas a especificidade foi 4,81% e a precisão 11,05%; 475 dos 499 casos não fatais foram sinalizados.
-- Informar que a amostra é pequena e que os intervalos de confiança são mais largos que os nacionais; não interpretar a sensibilidade observada como garantia de 100% em uso futuro.
+- No teste estadual, PE tem 558 acidentes, dos quais 59 fatais (10,57%). Com o mesmo limiar 0,08834, a sensibilidade foi 54,24%, a especificidade 76,95% e a precisão 21,77%; foram 32 verdadeiros positivos, 115 falsos positivos, 27 falsos negativos e 384 verdadeiros negativos.
+- Informar que a amostra é pequena e que os intervalos de confiança são mais largos que os nacionais; não interpretar o resultado observado como garantia de desempenho futuro.
 - Não interpretar o recorte da UF como mapa de cobertura das centrais de regulação.
 
 ### Encerramento
@@ -102,7 +102,7 @@ Porque a causa é apurada pela PRF depois do atendimento. O modelo pretende apoi
 
 ### Qual métrica foi escolhida para o *Grid Search*?
 
-A AUPRC (`average_precision`) foi escolhida para o Grid Search porque avalia a ordenação da classe rara sem fixar um limiar. A validação cruzada é estratificada em cinco folds. O limiar final de 0,01155 foi escolhido pelas previsões fora de fold do treino usando custos estimados de FP e FN; esses custos ainda aguardam verificação na Issue #27.
+A AUPRC (`average_precision`) foi escolhida para o Grid Search porque avalia a ordenação da classe rara sem fixar um limiar. A validação cruzada é estratificada em cinco folds. O limiar final de 0,08834 maximiza o F2 nas previsões fora de fold do treino; o teste não participou da escolha. Os custos estimados do README não definem esse limiar e ainda aguardam verificação na Issue #27.
 
 ### Por que não usar acurácia como única métrica?
 
@@ -114,11 +114,11 @@ O princípio é aplicar qualquer reamostragem somente no treino de cada *fold*. 
 
 ### Como será escolhido o limiar de decisão?
 
-O limiar escolhido foi 0,01155, calculado a partir das previsões fora de fold do treino. O teste não participou da escolha. A justificativa usa R$ 1.150 por falso positivo e R$ 120.000 por falso negativo, valores estimados e ainda não verificados; por isso, o limiar precisa ser revisto se a Issue #27 confirmar outros custos.
+O limiar escolhido foi 0,08834, que maximiza o F2 nas previsões fora de fold do treino. O teste não participou da escolha. Essa regra dá mais peso à sensibilidade que à precisão, mas não deriva de uma razão de custos; se a equipe adotar custos verificados no futuro, deverá avaliar novamente a regra de decisão.
 
 ### Como os resultados de Pernambuco serão avaliados?
 
-O estudo usa `uf == "PE"` e avalia somente os registros pernambucanos que ficaram no conjunto de teste. Foram avaliados 558 casos, incluindo 59 fatais. Com o limiar 0,01155, a sensibilidade observada foi 100%, mas a especificidade foi 4,81%; os intervalos de confiança refletem a incerteza da amostra. Os 3.013 registros e 302 fatais citados anteriormente referem-se à base estadual completa.
+O estudo usa `uf == "PE"` e avalia somente os registros pernambucanos que ficaram no conjunto de teste. Foram avaliados 558 casos, incluindo 59 fatais. Com o limiar 0,08834, a sensibilidade observada foi 54,24% e a especificidade foi 76,95%; os intervalos de confiança refletem a incerteza da amostra. Os 3.013 registros e 302 fatais referem-se à base estadual completa.
 
 ### O gráfico de coordenadas mostra onde o risco é maior?
 
@@ -132,8 +132,8 @@ Não. O projeto estima uma probabilidade para apoiar a triagem. A decisão final
 
 - [ ] Confirmar com a equipe a distribuição das falas, os nomes e os tempos.
 - [ ] Conferir no notebook de seleção estatística os critérios e resultados que serão apresentados.
-- [ ] Conferir se a navegação e as páginas da interface (#22–#25) estão integradas e funcionando no dia da apresentação.
-- [ ] Verificar a fonte dos custos usados para justificar o limiar (Issue #27); atualizar limiar e métricas do ponto de operação se os custos mudarem.
+- [ ] Conferir se a página de resultados da PR #52 foi integrada à navegação e está funcionando no dia da apresentação.
+- [ ] Conferir a documentação dos custos na Issue #27 e apresentá-los como estimativas, sem dizer que definiram o limiar atual.
 - [ ] Ensaiar a apresentação com todos os cinco integrantes, medir o tempo e registrar ajustes.
 - [ ] Conferir as figuras e os números diretamente nos notebooks/artefatos antes da apresentação.
 
