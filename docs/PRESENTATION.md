@@ -1,96 +1,69 @@
 # Roteiro da apresentação
 
 **Data prevista:** 30/11/2026
-**Duração planejada:** 30 minutos
-**Status:** roteiro atualizado com os resultados disponíveis em 29/11/2026. A distribuição de falas e os tempos abaixo seguem como proposta; confirmar com todos antes do ensaio.
 
-> A página de resultados foi integrada pela PR #60 e a Issue #25 está fechada. Na última verificação, porém, a página Análise gráfica falhou ao abrir pela navegação (`ModuleNotFoundError` em `app.analise_dados`). Se isso persistir, use as figuras salvas do notebook 02d. O roteiro de falas ainda aguarda confirmação da equipe e ensaio real.
+**Apresentadores:** Gabriel Soares, Júlio Alves, Iran Clenes, João Vitor Luna e Heitor Emanuel
 
-Notas de fala e números de consulta para Iran: [docs/FALAS_IRAN.md](FALAS_IRAN.md).
+**Duração planejada:** 6 minutos, incluindo 30 segundos reservados para perguntas.
+
+A divisão abaixo é uma proposta para o intervalo de 5 a 7 minutos informado. Todos os cinco integrantes têm uma parte de fala. Confirmar com o professor se as perguntas integram esse limite.
+
+**Interface:** [siater-ml.streamlit.app](https://siater-ml.streamlit.app/). Abrir antes da apresentação e conferir as quatro páginas. Após inatividade, o aplicativo pode precisar ser despertado; manter as figuras salvas como alternativa.
 
 ## Ordem das falas
 
-O roteiro percorre as quatro páginas previstas para a interface. Os cinco integrantes atribuídos à apresentação têm pelo menos uma fala. A divisão é uma proposta baseada nas trilhas registradas nas Issues; os responsáveis devem confirmá-la em equipe.
+| Horário | Duração | Conteúdo | Responsável |
+|---|---:|---|---|
+| 00:00–01:00 | 1 min | Abertura e página 1: contexto, objetivo, base e alvo | Gabriel |
+| 01:00–02:15 | 1 min 15 s | Página 2: metodologia e prevenção de vazamento | Júlio |
+| 02:15–03:15 | 1 min | Página 3: análise gráfica | Iran |
+| 03:15–04:30 | 1 min 15 s | Página 4: comparação de modelos e limiar | João Vitor |
+| 04:30–05:30 | 1 min | Pernambuco, limites e encerramento | Heitor |
+| 05:30–06:00 | 30 s | Perguntas, se incluídas no limite | Toda a equipe |
 
-| Ordem | Horário | Tempo | Parte | Responsável proposto |
-|---|---:|---:|---|---|
-| 1 | 00:00–01:00 | 1 min | Abertura e objetivo | Gabriel Soares (`GSoaresTech`) |
-| 2 | 01:00–06:00 | 5 min | Página 1 — problema, contexto, base e alvo | Gabriel Soares (`GSoaresTech`) |
-| 3 | 06:00–12:00 | 6 min | Página 2 — metodologia e decisões | Júlio Alves (`julioalves01967302`) |
-| 4 | 12:00–18:00 | 6 min | Página 3 — análise gráfica | Iran Clenes Jacinto Lucena (`IranClenes`) |
-| 5 | 18:00–24:00 | 6 min | Página 4 — comparação dos modelos | João Vitor Luna (`JoaoVitorLuna`) |
-| 6 | 24:00–27:00 | 3 min | Página 4 — estudo de caso de Pernambuco | Heitor Emanuel (`HeitorEmanuel`) |
-| 7 | 27:00–28:00 | 1 min | Encerramento e limitações | Gabriel Soares (`GSoaresTech`) |
-| 8 | 28:00–30:00 | 2 min | Perguntas | Todos |
-
-**Total planejado:** 30 minutos. Se a disciplina reservar os 30 minutos apenas para a exposição, ampliar a fala e mover as perguntas para o tempo adicional definido pelo professor.
+São **5 min 30 s de exposição** e 30 segundos previstos para perguntas. Se a banca tiver tempo próprio para perguntas, usar os 30 segundos restantes como margem para a navegação, sem ultrapassar os 7 minutos de exposição. Todos devem estar preparados para responder aos questionamentos.
 
 ## Guia de fala
 
-### Abertura e página 1 — contexto
+### 1. Contexto — Gabriel | 1 minuto
 
-**Responsável proposto:** Gabriel Soares (`GSoaresTech`)
-**Tempo:** 6 minutos, incluindo a abertura.
+> Nosso projeto é o SIATER-ML, um sistema que estuda como apoiar a triagem de acidentes em rodovias federais. A proposta é estimar se um acidente pode ter vítima fatal a partir das informações disponíveis ou estimáveis no chamado.
+>
+> Usamos a base da PRF de 2025, com 72.529 acidentes. O alvo é fatal quando há pelo menos uma morte: são 5.210 registros, cerca de 7,18% da base. A ferramenta é de apoio; a decisão sobre o atendimento continua com o médico regulador.
 
-- Apresentar o problema: apoiar a triagem inicial de acidentes rodoviários para ajudar a avaliar a necessidade de suporte avançado.
-- Explicar que o sistema estima a probabilidade de haver vítimas fatais a partir de informações do chamado.
-- Reforçar que a ferramenta apoia a decisão do médico regulador e não substitui a avaliação clínica.
-- Apresentar a base da PRF de 2025: 72.529 registros.
-- Explicar o alvo: `alvo_fatal = 1` quando `mortos > 0`; são 5.210 casos (7,18%). A classificação textual registra 5.209 acidentes fatais; a diferença é um registro sem `classificacao_acidente`, mas com `mortos = 1`, mantido porque o desfecho é conhecido ([ADR 0002](adr/0002-target-variable.md)).
-- Apresentar Pernambuco como recorte estadual (`uf == "PE"`), sem afirmar que o limite da UF identifica a central responsável por cada atendimento ([ADR 0003](adr/0003-pernambuco-scope.md)).
+**Na interface:** abrir Contexto e apontar o tamanho da base e a proporção de fatais.
 
-### Página 2 — metodologia
+### 2. Metodologia — Júlio | 1 minuto e 15 segundos
 
-**Responsável proposto:** Júlio Alves (`julioalves01967302`)
-**Tempo:** 6 minutos.
+> Dividimos a base de forma estratificada: 80% para treino e 20% para teste. Para evitar vazamento, excluímos variáveis que entregam o desfecho, como o número de mortos, e também a causa do acidente, que normalmente é apurada depois do chamado.
+>
+> As variáveis candidatas passaram por testes de associação no treino. No pipeline, tratamos ausências, codificamos categorias e padronizamos os dados. Comparamos os modelos usando validação cruzada em cinco partes e AUPRC, uma métrica adequada à classe fatal, que é minoritária.
 
-- Percorrer o fluxograma da metodologia, disponível na interface.
-- Explicar a separação entre análise e seleção de variáveis, pré-processamento, treino, validação e avaliação final.
-- Explicar a divisão estratificada: 58.023 acidentes para treino e 14.506 para teste, com o teste reservado para a avaliação final.
-- Explicar que colunas conhecidas somente após o acidente não podem ser preditoras. `mortos` define o alvo e não entra como entrada do modelo; `causa_acidente` foi excluída porque depende de apuração posterior ([ADR 0004](adr/0004-column-leakage-and-availability.md)).
-- A métrica de busca é AUPRC (`average_precision`), com validação cruzada estratificada em 5 folds. O modelo final usa o pipeline sem reamostragem; a comparação da Issue #18 indicou melhor resultado para essa estratégia.
-- Reforçar que o conjunto de teste fica reservado para a avaliação final.
+**Na interface:** abrir Metodologia e mostrar brevemente o fluxograma. Detalhes de balanceamento e limitações ficam para as perguntas.
 
-### Página 3 — análise gráfica
+### 3. Análise gráfica — Iran | 1 minuto
 
-**Responsável proposto:** Iran Clenes Jacinto Lucena (`IranClenes`)
-**Tempo:** 6 minutos.
+> Na análise gráfica, podemos escolher uma variável e comparar Brasil e Pernambuco. Por exemplo, ao observar a quantidade de pessoas envolvidas, comparamos a distribuição entre acidentes fatais e não fatais.
+>
+> Os gráficos desta página usam o conjunto de treino; as quantidades mudam conforme o recorte. Eles mostram associações observadas nos registros e não demonstram que uma variável causou uma morte.
 
-- Mostrar os gráficos da página 3 da interface, se abrir sem erro; se não, usar as figuras salvas do notebook `02d_graficos_numericas_temporais.ipynb`.
-- Comparar os atributos numéricos e as taxas descritivas por hora, dia da semana e mês. Na base completa, a análise temporal encontrou taxas de 13,70% às 03h e 3,80% às 07h; 8,87% no domingo e 6,36% na quarta-feira; 8,27% em maio e 6,49% em janeiro. São associações descritivas, não previsões causais.
-- Explicar que a linha de referência é a taxa geral de 7,18% e que as tabelas mostram também o total de registros por período.
-- Apresentar a dispersão das coordenadas como localização de ocorrências, não como risco ajustado pelo tráfego.
-- Ressaltar que diferenças observadas são associações descritivas; não demonstram causa e efeito.
+**Na interface:** abrir Análise gráfica, selecionar uma variável e alternar o recorte se houver tempo. Se a navegação estiver lenta, explicar o gráfico que já estiver na tela.
 
-### Página 4 — comparação dos modelos
+### 4. Resultados dos modelos — João Vitor | 1 minuto e 15 segundos
 
-**Responsável proposto:** João Vitor Luna (`JoaoVitorLuna`)
-**Tempo:** 6 minutos.
+> Comparamos modelos como Regressão Logística, Árvore de Decisão, KNN e Floresta Aleatória. Na validação cruzada, a Floresta teve AUPRC média de 0,3221 e a Regressão Logística de 0,3168. Como os resultados ficaram próximos, a regra do projeto privilegiou o modelo mais simples: a Regressão Logística.
+>
+> Escolhemos no treino o limiar de 0,08834 pelo maior F2, que dá mais peso à sensibilidade. No teste nacional, o modelo identificou 675 dos 1.042 acidentes fatais, uma sensibilidade de 64,78%. Também houve 2.362 falsos positivos e 367 fatais não identificados. Esses resultados não demonstram que o sistema esteja pronto para uso clínico.
 
-- Apresentar a AUPRC média da validação cruzada: baseline 0,0718; Regressão Logística 0,3168; Árvore de Decisão 0,2898; KNN 0,2691; Random Forest 0,3221. A regra de um desvio padrão e menor complexidade selecionou a Regressão Logística para o modelo final.
-- Explicar que a AUPRC é a métrica de busca e que a seleção foi feita em validação cruzada; não confundir isso com as métricas do teste.
-- No teste nacional, a AUPRC foi 0,3119 e AUROC 0,8225. O limiar 0,08834 maximiza o F2 nas previsões fora de fold do treino. Nesse limiar, a sensibilidade foi 64,78%, a especificidade 82,46%, a precisão 22,23% e 20,94% dos casos foram sinalizados (675 verdadeiros positivos, 2.362 falsos positivos, 367 falsos negativos e 11.102 verdadeiros negativos).
-- Explicar que o limiar foi escolhido no treino e que o teste não participou da escolha. Custos citados no README ainda aguardam verificação na Issue #27 e servem como contexto, não como critério usado para selecionar o limiar. Os resultados não indicam prontidão operacional. Mostrar as matrizes e curvas disponíveis na página.
+**Na interface:** abrir Resultados e mostrar a comparação e a matriz de confusão. Uma versão anterior já havia exposto o teste com outro limiar; a escolha corrigida não utilizou esse resultado.
 
-### Página 4 — estudo de caso de Pernambuco
+### 5. Pernambuco e encerramento — Heitor | 1 minuto
 
-**Responsável proposto:** Heitor Emanuel (`HeitorEmanuel`)
-**Tempo:** 3 minutos.
+> Pernambuco é definido pela UF registrada na ocorrência. Na base completa são 3.013 acidentes; para avaliar o modelo, usamos somente os 558 que ficaram no teste. Desses, 59 foram fatais e o modelo identificou 32, com sensibilidade de 54,24%.
+>
+> Como a amostra é pequena e o modelo usa dados registrados pela PRF após o acidente, ainda é necessária validação para o uso real. O sistema apoia a análise e não substitui o médico regulador.
 
-- Aplicar o recorte `uf == "PE"`, conforme a proposta do [ADR 0003](adr/0003-pernambuco-scope.md).
-- A base completa tem 3.013 ocorrências em PE e 302 com vítimas fatais (10,02%); esses números descrevem o conjunto estadual, não o subconjunto de teste.
-- No teste estadual, PE tem 558 acidentes, dos quais 59 fatais (10,57%). Com o mesmo limiar 0,08834, a sensibilidade foi 54,24%, a especificidade 76,95% e a precisão 21,77%; foram 32 verdadeiros positivos, 115 falsos positivos, 27 falsos negativos e 384 verdadeiros negativos.
-- Informar que a amostra é pequena e que os intervalos de confiança são mais largos que os nacionais; não interpretar o resultado observado como garantia de desempenho futuro.
-- Não interpretar o recorte da UF como mapa de cobertura das centrais de regulação.
-
-### Encerramento
-
-**Responsável proposto:** Gabriel Soares (`GSoaresTech`)
-**Tempo:** 1 minuto.
-
-- Retomar o objetivo e o papel de apoio à decisão.
-- Resumir as limitações: dados registrados pela PRF após o evento, variáveis estimáveis a partir do chamado e necessidade de validar o desempenho antes de qualquer uso operacional.
-- Agradecer e abrir para perguntas.
+**Na interface:** mostrar o estudo de caso de PE. Não confundir os 3.013 registros da base com os 558 do teste.
 
 ## Perguntas prováveis
 
@@ -104,7 +77,7 @@ Porque a causa é apurada pela PRF depois do atendimento. O modelo pretende apoi
 
 ### Qual métrica foi escolhida para o *Grid Search*?
 
-A AUPRC (`average_precision`) foi escolhida para o Grid Search porque avalia a ordenação da classe rara sem fixar um limiar. A validação cruzada é estratificada em cinco folds. O limiar final de 0,08834 maximiza o F2 nas previsões fora de fold do treino; o teste não participou da escolha. Os custos estimados do README não definem esse limiar e ainda aguardam verificação na Issue #27.
+A AUPRC (`average_precision`) foi escolhida para o Grid Search porque avalia a ordenação da classe rara sem fixar um limiar. A validação cruzada é estratificada em cinco folds. O limiar corrigido de 0,08834 maximiza o F2 nas previsões fora de fold do treino; o resultado do teste não foi usado nessa escolha. Uma versão anterior já havia aberto o teste com outro limiar.
 
 ### Por que não usar acurácia como única métrica?
 
@@ -112,11 +85,11 @@ Só 7,18% dos registros têm vítimas fatais. Um modelo que previsse sempre a cl
 
 ### Como o projeto evita que o balanceamento contamine a validação?
 
-O princípio é aplicar qualquer reamostragem somente no treino de cada *fold*. O *fold* de validação permanece sem alteração. A estratégia e sua integração ao `Pipeline` devem ser atualizadas após as Issues #13 e #18.
+A reamostragem testada fica no `Pipeline` e é aplicada somente ao treino de cada *fold*; a validação mantém sua distribuição original. A comparação da Issue #18 escolheu, para a Regressão Logística final, o treinamento sem pesos de classe nem reamostragem. A seleção prévia de variáveis foi feita uma vez em todo o treino, antes dos folds, o que limita a independência da validação cruzada.
 
 ### Como será escolhido o limiar de decisão?
 
-O limiar escolhido foi 0,08834, que maximiza o F2 nas previsões fora de fold do treino. O teste não participou da escolha. Essa regra dá mais peso à sensibilidade que à precisão, mas não deriva de uma razão de custos; se a equipe adotar custos verificados no futuro, deverá avaliar novamente a regra de decisão.
+O limiar escolhido foi 0,08834, que maximiza o F2 nas previsões fora de fold do treino. O resultado do teste não foi usado para escolher o limiar corrigido, embora uma versão anterior já tivesse aberto esse conjunto com outro limiar. A regra dá mais peso à sensibilidade que à precisão e não usa os valores monetários antes citados no README.
 
 ### Como os resultados de Pernambuco serão avaliados?
 
@@ -132,17 +105,17 @@ Não. O projeto estima uma probabilidade para apoiar a triagem. A decisão final
 
 ## Atualizações obrigatórias antes da apresentação
 
-- [ ] Confirmar com a equipe a distribuição das falas, os nomes e os tempos.
+- [ ] Os cinco integrantes devem confirmar a divisão e ensaiar suas falas.
 - [ ] Conferir no notebook de seleção estatística os critérios e resultados que serão apresentados.
-- [ ] Conferir se a página Análise gráfica abre pela navegação; se não, usar as figuras salvas do notebook 02d.
+- [ ] Conferir o link publicado e a navegação das quatro páginas antes de apresentar; se necessário, usar as figuras salvas do notebook 02d.
 - [x] Página Resultados integrada pela PR #60.
-- [ ] Conferir a documentação dos custos na Issue #27 e apresentá-los como estimativas, sem dizer que definiram o limiar atual.
-- [ ] Ensaiar a apresentação com todos os cinco integrantes, medir o tempo e registrar ajustes.
+- [x] Documentação de Resultados e Referências integrada pela PR #59. Não usar valores monetários removidos do README nem atribuí-los à escolha do limiar.
+- [ ] Realizar um ensaio completo e cronometrado com os cinco integrantes; registrar data, participantes, duração e ajustes.
 - [ ] Conferir as figuras e os números diretamente nos notebooks/artefatos antes da apresentação.
 
 ## Registro do ensaio
 
-**Status:** ainda não realizado por este roteiro. Preencher após o ensaio real com toda a equipe.
+**Status:** ainda não realizado por este roteiro. Preencher após o ensaio real e registrar todos os participantes.
 
 | Data | Participantes | Duração | Ajustes definidos |
 |---|---|---:|---|
