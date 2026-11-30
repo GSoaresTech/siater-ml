@@ -6,6 +6,8 @@
 
 > A navegação das quatro páginas está na `main`; a página de resultados está implementada na PR #52 e aguarda revisão/integração. O limiar usa F2 nas previsões fora de fold, não os custos estimados do README. A divisão de falas ainda é proposta e o ensaio real da equipe continua pendente.
 
+Notas de fala e números de consulta para Iran: [docs/FALAS_IRAN.md](FALAS_IRAN.md).
+
 ## Ordem das falas
 
 O roteiro percorre as quatro páginas previstas para a interface. Os cinco integrantes atribuídos à apresentação têm pelo menos uma fala. A divisão é uma proposta baseada nas trilhas registradas nas Issues; os responsáveis devem confirmá-la em equipe.
