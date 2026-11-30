@@ -138,6 +138,12 @@ Gráfico que agrupa valores em intervalos e mostra quantos registros caem em cad
 
 **Exemplo:** o histograma de pessoas mostra a concentração de acidentes com poucas pessoas e a cauda de registros com valores maiores.
 
+## Importância das variáveis
+
+*Feature importance.* Medida de quanto cada *feature* contribuiu para as previsões de um modelo; no *Random Forest*, a importância por redução de impureza soma quanto cada coluna reduziu a impureza dos grupos em todas as divisões das árvores, e os valores somam 1. Mostra o que o modelo usou, não o que causa o desfecho, e tende a favorecer as colunas numéricas, que têm muitos valores possíveis.
+
+**Exemplo:** no *Random Forest* da #17 (notebook 04c), as duas colunas mais importantes entre as 784 do pré-processador são `tipo_acidente` igual a "Colisão frontal" (0,131) e igual a "Atropelamento de Pedestre" (0,108); somadas, as categorias de `tipo_acidente` chegam a 0,298. A figura `docs/figures/04c_random_forest_importancias.png` mostra as 20 primeiras e aparece na página Resultados da interface.
+
 ## Imputação
 
 Preenchimento de valores ausentes por uma regra, como a mediana da coluna ou uma constante. A regra é aprendida só no treino, dentro do *pipeline*, para não levar informação do teste ao modelo.
@@ -227,6 +233,12 @@ Sequência de etapas encadeadas num único objeto, da transformação dos dados 
 ## Qui-quadrado de independência
 
 Teste de associação entre variáveis categóricas por comparação de frequências observadas e esperadas. No notebook 02b, cruza `tipo_pista` com `alvo_fatal` no treino; frequências esperadas pequenas podem comprometer a aproximação.
+
+## Random Forest
+
+*Random forest*, floresta aleatória. Conjunto de muitas árvores de decisão, cada uma treinada com uma amostra sorteada dos registros e com um sorteio das *features* candidatas a cada divisão; a probabilidade prevista é a média das árvores. Costuma ordenar melhor que uma árvore sozinha, mas é mais difícil de explicar.
+
+**Exemplo:** na #17, a melhor combinação do Grid Search tem 200 árvores sem limite de profundidade, pelo menos 5 acidentes por folha e 28 das 784 colunas sorteadas a cada divisão (`max_features="sqrt"`). Teve a maior AUPRC na validação cruzada, 0,3221, só 0,0053 acima da Regressão Logística, uma diferença menor que a variação entre *folds*; por isso o modelo final é a Regressão Logística ([ADR 0010](adr/0010-final-model-and-decision-threshold.md)).
 
 ## Reamostragem
 
